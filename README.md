@@ -1,1 +1,2 @@
-# sim2
+# Cepton Core Program
+Cepton Core Program (CCP)

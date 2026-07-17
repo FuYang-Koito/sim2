@@ -1,0 +1,51 @@
+{
+  "configurations": [
+    {
+      "name": "Win64",
+      "includePath": [
+        "D:/xilinx/sdk/2019.1/gnu/aarch64/nt/aarch64-none/bin/../lib/gcc/aarch64-none-elf/8.2.0/include",
+        "D:/xilinx/sdk/2019.1/gnu/aarch64/nt/aarch64-none/bin/../lib/gcc/aarch64-none-elf/8.2.0/include-fixed",
+        "D:/xilinx/sdk/2019.1/gnu/aarch64/nt/aarch64-none/bin/../lib/gcc/aarch64-none-elf/8.2.0/../../../../aarch64-none-elf/include",
+        "D:/xilinx/sdk/2019.1/gnu/aarch64/nt/aarch64-none/bin/../aarch64-none-elf/libc/usr/include",
+        "${workspaceFolder}/spad-app/src",
+        "${workspaceFolder}/spad-app/src/include",
+        "${workspaceFolder}/spad-app/src/app",
+        "${workspaceFolder}/spad-platform/psu_cortexa53_0/standalone_domain/bsp/psu_cortexa53_0/include/**",
+        "${workspaceFolder}/spad-platform/psu_cortexa53_0/standalone_domain/bsp/psu_cortexa53_0/libsrc/**",
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE"
+      ],
+      "compilerPath": "D:/Xilinx/SDK/2019.1/gnu/aarch64/nt/aarch64-none/bin/aarch64-none-elf-gcc.exe",
+      "cStandard": "c11",
+      "cppStandard": "c++11",
+      "intelliSenseMode": "gcc-arm64"
+    },
+    {
+      "name": "Linux",
+      "includePath": [
+        "/tools/Xilinx/Vitis/2022.1/gnu/aarch64/lin/aarch64-none/x86_64-oesdk-linux/usr/bin/aarch64-xilinx-elf/../../lib/aarch64-xilinx-elf/gcc/aarch64-xilinx-elf/11.2.0/include",
+        "/tools/Xilinx/Vitis/2022.1/gnu/aarch64/lin/aarch64-none/x86_64-oesdk-linux/usr/bin/aarch64-xilinx-elf/../../lib/aarch64-xilinx-elf/gcc/aarch64-xilinx-elf/11.2.0/include-fixed",
+        "/tools/Xilinx/Vitis/2022.1/gnu/aarch64/lin/aarch64-none/bin/../aarch64-xilinx-elf/usr/include",
+        "${workspaceFolder}/spad-app/src",
+        "${workspaceFolder}/spad-app/src/include",
+        "${workspaceFolder}/spad-platform/psu_cortexa53_0/standalone_domain/bsp/psu_cortexa53_0/include/**",
+        "${workspaceFolder}/spad-platform/psu_cortexa53_0/standalone_domain/bsp/psu_cortexa53_0/libsrc/**",
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE"
+      ],
+      "compilerPath": "/tools/Xilinx/Vitis/2022.1/gnu/aarch64/lin/aarch64-none/bin/aarch64-none-elf-gcc",
+      "cStandard": "c11",
+      "cppStandard": "c++11",
+      "intelliSenseMode": "gcc-arm64"
+    }
+  ],
+  "version": 4
+}

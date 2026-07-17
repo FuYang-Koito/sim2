@@ -1,0 +1,98 @@
+# Mirrors.
+set_property -dict {PACKAGE_PIN E12 IOSTANDARD LVCMOS33} [get_ports big_encoder_a]
+set_property -dict {PACKAGE_PIN D12 IOSTANDARD LVCMOS33} [get_ports big_encoder_b]
+set_property -dict {PACKAGE_PIN B12 IOSTANDARD LVCMOS33} [get_ports big_encoder_z]
+
+set_property -dict {PACKAGE_PIN C10 IOSTANDARD LVCMOS33} [get_ports dac_vref_en]
+
+## SPAD control signals - HP Bank
+set_property -dict {PACKAGE_PIN R2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports cis_fsync]
+set_property -dict {PACKAGE_PIN R1 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports cis_ssync]
+set_property -dict {PACKAGE_PIN V1 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports cis_trig_i]
+set_property -dict {PACKAGE_PIN U1 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports cis_pst_trg]
+
+set_property -dict {PACKAGE_PIN C9 IOSTANDARD LVCMOS33} [get_ports dac_loadn]
+set_property -dict {PACKAGE_PIN C11 IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN} [get_ports spi_dac_io0_io]
+set_property -dict {PACKAGE_PIN D9 IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN} [get_ports spi_dac_io1_io]
+set_property -dict {PACKAGE_PIN B10 IOSTANDARD LVCMOS33 PULLTYPE PULLDOWN} [get_ports spi_dac_sck_io]
+set_property -dict {PACKAGE_PIN D11 IOSTANDARD LVCMOS33 PULLTYPE PULLUP} [get_ports spi_dac_ss_io]
+
+# Laser charging signals
+
+## HP Bank
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[0]]
+set_property -dict {PACKAGE_PIN N4 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[1]]
+set_property -dict {PACKAGE_PIN N3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[2]]
+set_property -dict {PACKAGE_PIN K1 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[3]]
+set_property -dict {PACKAGE_PIN J1 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[4]]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[5]]
+set_property -dict {PACKAGE_PIN M1 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[6]]
+set_property -dict {PACKAGE_PIN J3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[7]]
+set_property -dict {PACKAGE_PIN J2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[8]]
+set_property -dict {PACKAGE_PIN L2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[9]]
+set_property -dict {PACKAGE_PIN K2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[10]]
+set_property -dict {PACKAGE_PIN L4 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[11]]
+set_property -dict {PACKAGE_PIN M7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[12]]
+set_property -dict {PACKAGE_PIN M6 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[13]]
+set_property -dict {PACKAGE_PIN L5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[14]]
+set_property -dict {PACKAGE_PIN N5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[15]]
+set_property -dict {PACKAGE_PIN M5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[16]]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[17]]
+set_property -dict {PACKAGE_PIN K5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[18]]
+set_property -dict {PACKAGE_PIN L7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[19]]
+set_property -dict {PACKAGE_PIN K7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[20]]
+set_property -dict {PACKAGE_PIN K4 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[21]]
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[22]]
+set_property -dict {PACKAGE_PIN J7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[23]]
+set_property -dict {PACKAGE_PIN J6 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[24]]
+set_property -dict {PACKAGE_PIN R5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[25]]
+set_property -dict {PACKAGE_PIN T4 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[26]]
+set_property -dict {PACKAGE_PIN T5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[27]]
+set_property -dict {PACKAGE_PIN T7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[28]]
+set_property -dict {PACKAGE_PIN R7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[29]]
+set_property -dict {PACKAGE_PIN U5 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[30]]
+set_property -dict {PACKAGE_PIN U7 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[31]]
+set_property -dict {PACKAGE_PIN T2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[32]]
+set_property -dict {PACKAGE_PIN U2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[33]]
+set_property -dict {PACKAGE_PIN P2 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[34]]
+set_property -dict {PACKAGE_PIN P3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[35]]
+set_property -dict {PACKAGE_PIN V3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[36]]
+set_property -dict {PACKAGE_PIN U3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports main_laser_charge[37]]
+
+# connector pin 13
+set_property -dict {PACKAGE_PIN T3 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports laser_col_ena[0]]
+# connector pin 15
+set_property -dict {PACKAGE_PIN U6 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports laser_col_ena[1]]
+
+# @note this pin is on 33V bank / connector pin 38
+set_property -dict {PACKAGE_PIN E9 IOSTANDARD LVCMOS33} [get_ports trig_o_select]
+# @note this pin is on 33V bank / connector pin 40
+set_property -dict {PACKAGE_PIN E11 IOSTANDARD LVCMOS33} [get_ports pl_trig_o]
+
+# probe laser pins
+set_property -dict {PACKAGE_PIN AE6 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[0]]
+set_property -dict {PACKAGE_PIN V5  IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[1]]
+set_property -dict {PACKAGE_PIN AD9 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[2]]
+set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[3]]
+set_property -dict {PACKAGE_PIN AE9 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[4]]
+set_property -dict {PACKAGE_PIN AA8 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[5]]
+set_property -dict {PACKAGE_PIN AD6 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[6]]
+set_property -dict {PACKAGE_PIN Y7  IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[7]]
+set_property -dict {PACKAGE_PIN AD5 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[8]]
+set_property -dict {PACKAGE_PIN AA7 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[9]]
+set_property -dict {PACKAGE_PIN AC9 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[10]]
+set_property -dict {PACKAGE_PIN AB8 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[11]]
+set_property -dict {PACKAGE_PIN AD1 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[12]]
+set_property -dict {PACKAGE_PIN AB3 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[13]]
+set_property -dict {PACKAGE_PIN AE1 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[14]]
+set_property -dict {PACKAGE_PIN AC3 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[15]]
+set_property -dict {PACKAGE_PIN AE4 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[16]]
+set_property -dict {PACKAGE_PIN AB5 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[17]]
+set_property -dict {PACKAGE_PIN AE3 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[18]]
+set_property -dict {PACKAGE_PIN AC4 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[19]]
+set_property -dict {PACKAGE_PIN AC1 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[20]]
+set_property -dict {PACKAGE_PIN AD2 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[21]]
+set_property -dict {PACKAGE_PIN V4  IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[22]]
+set_property -dict {PACKAGE_PIN AE2 IOSTANDARD LVCMOS12 DRIVE 8}  [get_ports probe_laser_charge[23]]
+
+set_property -dict {PACKAGE_PIN P4 IOSTANDARD LVCMOS12 DRIVE 8} [get_ports fpga_clk_20mhz]

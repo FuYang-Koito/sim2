@@ -1,0 +1,56 @@
+# Why certain checks are turned off.
+#
+# bugprone-easily-swappable-parameters
+#
+#    It is hard to avoid it.  No customer requires it.
+#
+# clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+#
+#    Our libc does not support the bound-checking interfaces in Annex K.
+#
+# modernize-use-trailing-return-type
+#
+#    This transformation is purely stylistic.  We have a bunch of code
+#    in C.  It is good to be consistent.
+#
+# readability-implicit-bool-conversion
+#
+#    It is broken for C as of version 21.  It will likely be fixed in
+#    version 22. This is the bug report.
+#
+#    https://github.com/llvm/llvm-project/issues/170596
+#
+# readability-magic-numbers
+#
+#    When reviewing what checks should be enabled, the developer found
+#    too many violations.  He deemed it too hard to justify fixing them.
+#
+# readability-identifier-length
+#
+#    The code features too many short identifiers.  For example, some of
+#    those that are 2 characters long are in the PTP part.  The names
+#    come from the spec.  A longer name does not make the code more
+#    clear in that case.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  clang-diagnostic-*,
+  google-readability-namespace-comments,
+  modernize-*,
+  performance-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -readability-implicit-bool-conversion,
+  -readability-magic-numbers,
+WarningsAsErrors: '*'
+FormatStyle: file
+CheckOptions:
+  # We use Google test.  It uses macros to check for stuff.  There are
+  # branches inside the macros.  Without this setting, it is hard to
+  # write tests that have many checks.
+  - key: readability-function-cognitive-complexity.IgnoreMacros
+    value: true

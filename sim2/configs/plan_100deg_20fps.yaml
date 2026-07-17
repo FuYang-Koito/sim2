@@ -1,0 +1,14 @@
+# PLAN_20_FPS in plan.c: constant speed with a bounce at each end, 100° FOV
+# hardware (firmware profile 1).
+name: 100deg_20fps
+type: constant
+half_bounce_duration_s: 6.3e-3
+entire_duration_s: 50.0e-3
+bounce_start_deg: 22.0
+# The constant speed profiles follow the target loosely so the average coil
+# power stays near 500 mW: 0.1 × 25.0 V/deg and 0.315 × 63.0e-3 V s/deg.
+gain_position_v_deg: 2.5
+gain_speed_v_s_deg: 19.845e-3
+# References for the statistics only.
+center_speed_rad_s: 20.0
+frame_duration_ms: 50.0

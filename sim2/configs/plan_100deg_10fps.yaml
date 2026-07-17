@@ -1,0 +1,10 @@
+# PLAN_10_FPS in plan.c (firmware profile 3).
+name: 100deg_10fps
+type: constant
+half_bounce_duration_s: 8.0e-3
+entire_duration_s: 100.0e-3
+bounce_start_deg: 22.0
+gain_position_v_deg: 2.5
+gain_speed_v_s_deg: 19.845e-3
+center_speed_rad_s: 10.0
+frame_duration_ms: 100.0

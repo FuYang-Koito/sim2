@@ -1,0 +1,23 @@
+# For running the test on the computer.
+
+FROM fedora:43
+RUN dnf -y update && \
+    dnf -y install \
+    'g++' \
+    clang-tools-extra \
+    cmake \
+    gcc \
+    libasan \
+    libubsan \
+    ninja-build
+
+RUN useradd --create-home --shell /bin/bash -u 10001 jenkins
+USER jenkins
+WORKDIR /home/jenkins
+
+# Optimizations are enabled because the effectiveness of some warnings depends
+# on optimizations.
+ENV CFLAGS -O2 -Wall -Werror -fno-sanitize-recover=all -fsanitize=address \
+    -fsanitize=pointer-compare -fsanitize=pointer-subtract -fsanitize=undefined
+ENV CXXFLAGS -O2 -Wall -Werror -fno-sanitize-recover=all -fsanitize=address \
+    -fsanitize=pointer-compare -fsanitize=pointer-subtract -fsanitize=undefined

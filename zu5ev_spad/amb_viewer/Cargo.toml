@@ -1,0 +1,12 @@
+[package]
+name = "amb_viewer"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+minifb = "0.25"
+zerocopy = "0.7"
+zerocopy-derive = "0.7"
+clap = { version = "3.2.8", features = ["derive"] }

@@ -1,0 +1,6 @@
+BasedOnStyle:  Google
+InsertNewlineAtEOF: true
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtStartOfFile: false
+LineEnding: LF

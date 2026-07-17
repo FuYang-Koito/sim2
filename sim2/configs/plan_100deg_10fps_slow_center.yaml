@@ -1,0 +1,17 @@
+# PLAN_10_FPS_SLOW_CENTER in plan.c (firmware profile 2): constant-speed ends,
+# a slower constant speed in the ±7.5° center because the center of the field
+# of view is more important, and jerk / acceleration / jerk transitions.
+name: 100deg_10fps_slow_center
+type: slow_center
+transition_jerk_duration_s: 4.0e-3
+transition_acceleration_duration_s: 5.0e-3
+half_bounce_duration_s: 6.3e-3
+const_slow_half_duration_s: 20.0e-3
+entire_duration_s: 100.0e-3
+bounce_start_deg: 22.0
+slow_top_deg: 7.5
+# The changing speed profile uses the full feedback gains.
+gain_position_v_deg: 25.0
+gain_speed_v_s_deg: 63.0e-3
+center_speed_rad_s: 6.3
+frame_duration_ms: 100.0

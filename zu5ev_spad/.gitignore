@@ -1,0 +1,20 @@
+zu5ev_spad.cache
+zu5ev_spad.gen/*
+zu5ev_spad.hw/*
+zu5ev_spad.sim/*
+zu5ev_spad.srcs/sources_1/bd
+zu5ev_spad.tmp
+zu5ev_spad.runs
+zu5ev_spad.ip_user_files
+*.log
+*.veo
+*.vho
+*.str
+*.jou
+*.xsa
+*.log
+*.dcp
+zu5ev_spad.xpr
+build
+__pycache__
+# .vscode

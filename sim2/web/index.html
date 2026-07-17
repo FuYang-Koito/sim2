@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sim2</title>
+<style>
+:root{
+  --bg:#f4f4f2; --surface:#fcfcfb; --border:#e2e1dc; --grid:#e4e3df;
+  --text:#0b0b0b; --text-2:#52514e; --ref:#a7a69e;
+  --actual:#2a78d6; --command:#008300; --drive:#eb6834;
+  --accent:#2a78d6; --danger:#e34948;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111110; --surface:#1a1a19; --border:#33322f; --grid:#2c2b28;
+    --text:#ffffff; --text-2:#c3c2b7; --ref:#6f6e66;
+    --actual:#3987e5; --command:#008300; --drive:#d95926;
+    --accent:#3987e5; --danger:#e66767;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.5 system-ui,-apple-system,"Noto Sans CJK SC",
+  "Noto Sans CJK JP",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:8px 18px;
+  background:var(--surface);border-bottom:1px solid var(--border)}
+header h1{font-size:15px;margin:0;white-space:nowrap}
+header .hint{color:var(--text-2);font-size:12px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{display:flex;border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;flex:none}
+.lang button{border:none;border-radius:0;background:transparent;
+  color:var(--text-2);font-size:12px;padding:4px 10px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--border)}
+.lang button.active{background:var(--accent);color:#fff}
+main{display:grid;grid-template-columns:400px minmax(0,1fr);gap:14px;
+  padding:14px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:13px 14px}
+.column-left .card,.column-right .card{margin-bottom:14px}
+h2{font-size:12.5px;font-weight:600;color:var(--text-2);margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=number]{background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;padding:5px 8px;
+  font-size:12.5px}
+select{flex:1;min-width:0}
+input[type=number]{width:70px}
+textarea{width:100%;min-height:168px;margin-top:8px;resize:vertical;
+  background:var(--bg);color:var(--text);border:1px solid var(--border);
+  border-radius:8px;padding:8px;font:12px/1.45 ui-monospace,SFMono-Regular,
+  Menlo,Consolas,monospace}
+button{border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--text)}
+button.primary{background:var(--accent);border-color:var(--accent);
+  color:#fff;font-weight:600}
+button.small{font-size:12px;padding:4px 10px;color:var(--text-2)}
+button:disabled{opacity:.45;cursor:default}
+.file-btn{display:inline-block;border:1px solid var(--border);
+  border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;
+  color:var(--text-2)}
+.file-btn input{display:none}
+label.field{display:flex;align-items:center;gap:6px;color:var(--text-2);
+  font-size:12.5px}
+#status{margin-top:8px;font-size:12px;color:var(--text-2);min-height:18px}
+#status.error{color:var(--danger)}
+.spinner{display:inline-block;width:11px;height:11px;vertical-align:-1px;
+  border:2px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--border);border-radius:999px;padding:2px 10px;
+  font-size:12px;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:600}
+.endpoint-wrap{max-height:190px;overflow:auto;border:1px solid var(--border);
+  border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:right;font-weight:600;color:var(--text-2);padding:4px 8px;
+  position:sticky;top:0;background:var(--surface)}
+th:first-child{text-align:left}
+td{padding:3px 8px;text-align:right;border-top:1px solid var(--border);
+  font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,Menlo,Consolas,monospace}
+td:first-child{text-align:left;font-family:inherit}
+#stats-table{font-size:13px}
+#stats-table td{border-top:1px solid var(--border);padding:5px 2px}
+#stats-table td.k{text-align:left;color:var(--text-2);font-family:inherit}
+#stats-table tr:first-child td{border-top:none}
+#error-banner{border-color:var(--danger);color:var(--danger);font-size:13px}
+#placeholder{color:var(--text-2);font-size:13px}
+a{color:var(--accent)}
+.title-row{display:flex;justify-content:space-between;align-items:baseline;
+  gap:10px;flex-wrap:wrap}
+.title-row .name{font-size:13px;font-weight:600;color:var(--text)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--text-2);
+  margin:0 0 4px}
+.legend .sw{display:inline-block;width:18px;height:0;
+  border-top:2px solid var(--sw);vertical-align:middle;margin-right:5px}
+.legend .sw.dash{border-top-style:dashed}
+.chart-wrap{position:relative}
+canvas{display:block;width:100%;height:215px}
+#chart-overview{height:190px}
+.tooltip{position:absolute;display:none;pointer-events:none;z-index:5;
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:5px 8px;font-size:11.5px;box-shadow:0 2px 10px rgba(0,0,0,.14);
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+.tooltip .t{color:var(--text-2)}
+.tooltip .sw{display:inline-block;width:8px;height:8px;border-radius:2px;
+  margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="app_title"></h1>
+  <span class="hint" data-i18n="hint"></span>
+  <div class="lang" id="lang-switch">
+    <button data-lang="zh">中文</button>
+    <button data-lang="ja">日本語</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+<main>
+<section class="column-left">
+  <div class="card">
+    <h2 data-i18n="plan_section"></h2>
+    <div class="row">
+      <select id="plan-example"></select>
+      <label class="file-btn"><span data-i18n="upload"></span>
+        <input type="file" id="plan-file" accept=".yaml,.yml,.txt"></label>
+    </div>
+    <textarea id="plan-text" spellcheck="false"></textarea>
+  </div>
+  <div class="card">
+    <h2 data-i18n="physical_section"></h2>
+    <div class="row">
+      <select id="physical-example"></select>
+      <label class="file-btn"><span data-i18n="upload"></span>
+        <input type="file" id="physical-file" accept=".yaml,.yml,.txt"></label>
+    </div>
+    <textarea id="physical-text" spellcheck="false"></textarea>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label class="field"><span data-i18n="duration"></span>
+        <input type="number" id="duration" value="4" min="0.5" max="30"
+          step="0.5"> s</label>
+      <span style="flex:1"></span>
+      <button id="build-btn" data-i18n="build_btn"></button>
+      <button id="run-btn" class="primary" data-i18n="run_btn"></button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="clear-btn" class="small" data-i18n="clear_cache"></button>
+    </div>
+    <div id="status"></div>
+    <div id="build-result" hidden>
+      <div class="chips" id="build-chips"></div>
+      <div class="endpoint-wrap">
+        <table>
+          <thead><tr><th data-i18n="ep_boundary"></th>
+            <th data-i18n="ep_time"></th><th data-i18n="ep_pos"></th>
+            <th data-i18n="ep_speed"></th></tr></thead>
+          <tbody id="endpoint-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="column-right">
+  <div class="card" id="placeholder" data-i18n="placeholder"></div>
+  <div class="card" id="error-banner" hidden></div>
+  <div class="card" id="stats-card" hidden>
+    <div class="title-row">
+      <span class="name" id="run-title"></span>
+      <a id="log-link" download data-i18n="download_tsv"></a>
+    </div>
+    <table id="stats-table"><tbody id="stats-rows"></tbody></table>
+  </div>
+  <div class="card chart-card" hidden>
+    <h2 data-i18n="chart_overview"></h2>
+    <div class="chart-wrap"><canvas id="chart-overview"></canvas>
+      <div class="tooltip"></div></div>
+  </div>
+  <div class="card chart-card" hidden>
+    <h2 data-i18n="chart_pos"></h2>
+    <div class="legend">
+      <span><span class="sw dash" style="--sw:var(--command)"></span><span
+        data-i18n="legend_cmd"></span></span>
+      <span><span class="sw" style="--sw:var(--actual)"></span><span
+        data-i18n="legend_actual"></span></span>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-pos"></canvas>
+      <div class="tooltip"></div></div>
+  </div>
+  <div class="card chart-card" hidden>
+    <h2 data-i18n="chart_speed"></h2>
+    <div class="legend">
+      <span><span class="sw dash" style="--sw:var(--command)"></span><span
+        data-i18n="legend_cmd"></span></span>
+      <span><span class="sw" style="--sw:var(--actual)"></span><span
+        data-i18n="legend_actual"></span></span>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-speed"></canvas>
+      <div class="tooltip"></div></div>
+  </div>
+  <div class="card chart-card" hidden>
+    <h2 data-i18n="chart_voltage"></h2>
+    <div class="chart-wrap"><canvas id="chart-voltage"></canvas>
+      <div class="tooltip"></div></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+zh: {
+  app_title: "sim2 · 镜面运动仿真",
+  hint: "plan + 物理参数 → 本地闭环仿真（与固件位级一致的 Python 移植）",
+  plan_section: "plan（轨迹计划 YAML）",
+  physical_section: "physical（物理参数 YAML）",
+  pick_example: "选择示例…",
+  upload: "上传文件",
+  duration: "时长",
+  build_btn: "检查 plan",
+  run_btn: "运行仿真",
+  clear_cache: "清除本地缓存（out/）",
+  clear_confirm: "删除 out/ 里所有运行生成的轨迹文件？（configs 不受影响）",
+  cleared: "已删除 {n} 个文件，释放 {mb} MB。",
+  placeholder: "左侧选择示例或上传自己的 YAML，然后点击「运行仿真」。" +
+    "「检查 plan」只构建轨迹表、不运行仿真，用来快速核对 plan 参数。",
+  building: "构建 plan…",
+  build_ok: "plan 构建成功。",
+  running: "仿真运行中…",
+  done: "完成（模拟 {s} s）。",
+  request_failed: "请求失败: ",
+  controller_error: "控制器在 t = {t} s 报错，轨迹在此截断" +
+    "（对应固件 motion_drive.error，如输出出现 NaN）。",
+  download_tsv: "下载轨迹 TSV",
+  stat_fps: "帧率", stat_fps_target: "（目标 {v}）",
+  stat_frame: "帧时长 min / max",
+  stat_amplitude: "稳态幅度",
+  stat_peak: "峰值角（含起动）/ bumper / 余量",
+  stat_speed: "最大速度",
+  stat_linearity: "中心 ±7.5° 线性度",
+  stat_linearity_v: "最大偏差 {v}°",
+  stat_power: "平均线圈功率",
+  stat_voltage: "最大驱动电压", stat_voltage_v: "{v} V（上限 10.00 V）",
+  stat_saturation: "输出饱和占比",
+  chart_overview: "整程 · 位置包络（°）",
+  chart_pos: "稳态 · 位置（°）",
+  chart_speed: "稳态 · 速度（rad/s）",
+  chart_voltage: "稳态 · 驱动电压（V）",
+  legend_cmd: "指令", legend_actual: "实际",
+  series_pos: "位置", series_volt: "电压",
+  chip_oneway: "单程 <b>{v} ms</b>",
+  chip_fps: "隐含帧率 <b>{v} FPS</b>",
+  chip_start: "起始位置 <b>{v}°</b>",
+  chip_endpoints: "端点 <b>{v}</b> 个",
+  ep_boundary: "段边界", ep_time: "时间 ms", ep_pos: "位置 °",
+  ep_speed: "速度 °/s", ep_final: "（终点）",
+},
+ja: {
+  app_title: "sim2 · ミラー運動シミュレーション",
+  hint: "plan + 物理パラメータ → ローカル閉ループシミュレーション" +
+    "（ファームウェアとビット一致の Python 移植）",
+  plan_section: "plan（軌道計画 YAML）",
+  physical_section: "physical（物理パラメータ YAML）",
+  pick_example: "サンプルを選択…",
+  upload: "ファイルを開く",
+  duration: "時間",
+  build_btn: "plan を確認",
+  run_btn: "シミュレーション実行",
+  clear_cache: "ローカルキャッシュを削除（out/）",
+  clear_confirm: "out/ 内の生成された軌道ファイルをすべて削除しますか？" +
+    "（configs には影響しません）",
+  cleared: "{n} 個のファイルを削除し、{mb} MB を解放しました。",
+  placeholder: "左側でサンプルを選ぶか YAML をアップロードし、" +
+    "「シミュレーション実行」を押してください。「plan を確認」は軌道" +
+    "テーブルの構築のみ行い、plan パラメータの素早い確認に使えます。",
+  building: "plan を構築中…",
+  build_ok: "plan の構築に成功しました。",
+  running: "シミュレーション実行中…",
+  done: "完了（{s} s をシミュレーション）。",
+  request_failed: "リクエスト失敗: ",
+  controller_error: "コントローラが t = {t} s でエラーを報告し、軌道は" +
+    "ここで打ち切られました（ファームウェアの motion_drive.error に相当、" +
+    "例：出力が NaN）。",
+  download_tsv: "軌道 TSV をダウンロード",
+  stat_fps: "フレームレート", stat_fps_target: "（目標 {v}）",
+  stat_frame: "フレーム時間 min / max",
+  stat_amplitude: "定常振幅",
+  stat_peak: "ピーク角（起動含む）/ バンパー / マージン",
+  stat_speed: "最大速度",
+  stat_linearity: "中心 ±7.5° の直線性",
+  stat_linearity_v: "最大偏差 {v}°",
+  stat_power: "平均コイル電力",
+  stat_voltage: "最大駆動電圧", stat_voltage_v: "{v} V（上限 10.00 V）",
+  stat_saturation: "出力飽和の割合",
+  chart_overview: "全区間 · 位置エンベロープ（°）",
+  chart_pos: "定常状態 · 位置（°）",
+  chart_speed: "定常状態 · 速度（rad/s）",
+  chart_voltage: "定常状態 · 駆動電圧（V）",
+  legend_cmd: "指令値", legend_actual: "実測値",
+  series_pos: "位置", series_volt: "電圧",
+  chip_oneway: "片道 <b>{v} ms</b>",
+  chip_fps: "換算フレームレート <b>{v} FPS</b>",
+  chip_start: "開始位置 <b>{v}°</b>",
+  chip_endpoints: "エンドポイント <b>{v}</b> 個",
+  ep_boundary: "境界", ep_time: "時間 ms", ep_pos: "位置 °",
+  ep_speed: "速度 °/s", ep_final: "（終点）",
+},
+en: {
+  app_title: "sim2 · Mirror Motion Simulation",
+  hint: "plan + physical parameters → local closed-loop simulation " +
+    "(bit-exact Python port of the firmware)",
+  plan_section: "plan (trajectory YAML)",
+  physical_section: "physical (plant parameters YAML)",
+  pick_example: "Choose an example…",
+  upload: "Upload file",
+  duration: "Duration",
+  build_btn: "Check plan",
+  run_btn: "Run simulation",
+  clear_cache: "Clear local cache (out/)",
+  clear_confirm: "Delete all generated trajectory files in out/? " +
+    "(configs are not affected)",
+  cleared: "Deleted {n} file(s), freed {mb} MB.",
+  placeholder: "Pick an example or upload your own YAML on the left, then " +
+    "click “Run simulation”. “Check plan” only builds " +
+    "the trajectory table without simulating, for quickly verifying plan " +
+    "parameters.",
+  building: "Building plan…",
+  build_ok: "Plan built successfully.",
+  running: "Simulation running…",
+  done: "Done (simulated {s} s).",
+  request_failed: "Request failed: ",
+  controller_error: "The controller reported an error at t = {t} s; the " +
+    "trajectory stops there (firmware motion_drive.error, e.g. NaN output).",
+  download_tsv: "Download trajectory TSV",
+  stat_fps: "Frame rate", stat_fps_target: "(target {v})",
+  stat_frame: "Frame duration min / max",
+  stat_amplitude: "Steady-state amplitude",
+  stat_peak: "Peak angle (incl. start) / bumper / margin",
+  stat_speed: "Max speed",
+  stat_linearity: "Center ±7.5° linearity",
+  stat_linearity_v: "max deviation {v}°",
+  stat_power: "Average coil power",
+  stat_voltage: "Max drive voltage", stat_voltage_v: "{v} V (limit 10.00 V)",
+  stat_saturation: "Output saturation",
+  chart_overview: "Whole run · position envelope (°)",
+  chart_pos: "Steady state · position (°)",
+  chart_speed: "Steady state · speed (rad/s)",
+  chart_voltage: "Steady state · drive voltage (V)",
+  legend_cmd: "command", legend_actual: "actual",
+  series_pos: "position", series_volt: "voltage",
+  chip_oneway: "one way <b>{v} ms</b>",
+  chip_fps: "implied <b>{v} FPS</b>",
+  chip_start: "start position <b>{v}°</b>",
+  chip_endpoints: "<b>{v}</b> endpoints",
+  ep_boundary: "boundary", ep_time: "time ms", ep_pos: "position °",
+  ep_speed: "speed °/s", ep_final: " (final)",
+},
+};
+const HTML_LANG = {zh: "zh-CN", ja: "ja", en: "en"};
+let lang = "zh";
+
+function t(key, vars){
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
+  for (const k in vars || {}) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+}
+function applyLang(){
+  document.documentElement.lang = HTML_LANG[lang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("#lang-switch button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
+  for (const id of ["#plan-example", "#physical-example"]){
+    const select = $(id);
+    if (select.options.length) select.options[0].textContent =
+      t("pick_example");
+  }
+}
+function setLang(next){
+  lang = I18N[next] ? next : "en";
+  localStorage.setItem("sim2lang", lang);
+  applyLang();
+  $("#status").textContent = "";
+  // Re-render everything data-driven in the new language.
+  if (lastBuild) renderBuild(lastBuild);
+  if (lastResult) renderResults(lastResult);
+}
+
+/* ---------- canvas line/band chart with crosshair tooltip ---------- */
+function cssColor(name){
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(name).trim();
+}
+function niceTicks(min, max, count){
+  const span = max - min;
+  if (!(span > 0)) return [min];
+  let step = Math.pow(10, Math.floor(Math.log10(span / count)));
+  const err = span / count / step;
+  step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+  const ticks = [];
+  for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-9;
+       v += step)
+    ticks.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return ticks;
+}
+class Chart{
+  constructor(canvas, opts){
+    this.canvas = canvas;
+    this.opts = opts || {};
+    this.tip = canvas.parentElement.querySelector(".tooltip");
+    this.data = null;
+    this.hover = -1;
+    new ResizeObserver(() => this.draw()).observe(canvas);
+    matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", () => this.draw());
+    canvas.addEventListener("mousemove", e => this.onMove(e));
+    canvas.addEventListener("mouseleave", () => {
+      this.hover = -1; this.tip.style.display = "none"; this.draw();
+    });
+  }
+  setData(t, series, refLines){
+    this.data = {t, series};
+    if (refLines !== undefined) this.opts.refLines = refLines;
+    this.hover = -1;
+    this.draw();
+  }
+  extent(){
+    const {t, series} = this.data;
+    let ymin = Infinity, ymax = -Infinity;
+    for (const s of series)
+      for (const arr of s.band ? [s.min, s.max] : [s.y])
+        for (const v of arr){
+          if (v < ymin) ymin = v;
+          if (v > ymax) ymax = v;
+        }
+    for (const r of this.opts.refLines || []){
+      if (r.y < ymin) ymin = r.y;
+      if (r.y > ymax) ymax = r.y;
+    }
+    if (ymin === ymax){ ymin -= 1; ymax += 1; }
+    const pad = (ymax - ymin) * 0.07;
+    return {x0: t[0], x1: t[t.length - 1], y0: ymin - pad, y1: ymax + pad};
+  }
+  draw(){
+    const c = this.canvas, dpr = devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;
+    if (c.width !== w * dpr || c.height !== h * dpr){
+      c.width = w * dpr; c.height = h * dpr;
+    }
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!this.data) return;
+    const M = {l: 52, r: 10, t: 8, b: 20};
+    const e = this.extent();
+    const X = t => M.l + (t - e.x0) / (e.x1 - e.x0) * (w - M.l - M.r);
+    const Y = v => h - M.b - (v - e.y0) / (e.y1 - e.y0) * (h - M.t - M.b);
+    ctx.font = "10px ui-monospace,Menlo,Consolas,monospace";
+    ctx.strokeStyle = cssColor("--grid");
+    ctx.fillStyle = cssColor("--text-2");
+    ctx.lineWidth = 1;
+    for (const v of niceTicks(e.y0, e.y1, 5)){
+      ctx.beginPath(); ctx.moveTo(M.l, Y(v)); ctx.lineTo(w - M.r, Y(v));
+      ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(formatNumber(v), M.l - 6, Y(v));
+    }
+    for (const v of niceTicks(e.x0, e.x1, 7)){
+      ctx.beginPath(); ctx.moveTo(X(v), M.t); ctx.lineTo(X(v), h - M.b);
+      ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(formatNumber(v), X(v), h - M.b + 5);
+    }
+    for (const r of this.opts.refLines || []){
+      ctx.strokeStyle = cssColor("--ref");
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(M.l, Y(r.y)); ctx.lineTo(w - M.r, Y(r.y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (r.label){
+        ctx.fillStyle = cssColor("--text-2");
+        ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+        ctx.fillText(r.label, w - M.r - 2, Y(r.y) - 2);
+      }
+    }
+    const {t, series} = this.data;
+    for (const s of series){
+      const color = cssColor(s.color);
+      if (s.band){
+        ctx.beginPath();
+        for (let i = 0; i < t.length; i++)
+          i ? ctx.lineTo(X(t[i]), Y(s.max[i]))
+            : ctx.moveTo(X(t[0]), Y(s.max[0]));
+        for (let i = t.length - 1; i >= 0; i--)
+          ctx.lineTo(X(t[i]), Y(s.min[i]));
+        ctx.closePath();
+        ctx.fillStyle = color + "3d";
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        for (const arr of [s.max, s.min]){
+          ctx.beginPath();
+          for (let i = 0; i < t.length; i++)
+            i ? ctx.lineTo(X(t[i]), Y(arr[i]))
+              : ctx.moveTo(X(t[0]), Y(arr[0]));
+          ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(s.dash ? [5, 3] : []);
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let i = 0; i < t.length; i++)
+          i ? ctx.lineTo(X(t[i]), Y(s.y[i]))
+            : ctx.moveTo(X(t[0]), Y(s.y[0]));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    if (this.hover >= 0){
+      const i = this.hover;
+      ctx.strokeStyle = cssColor("--ref");
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(X(t[i]), M.t); ctx.lineTo(X(t[i]), h - M.b);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (const s of series){
+        ctx.fillStyle = cssColor(s.color);
+        for (const v of s.band ? [s.min[i], s.max[i]] : [s.y[i]]){
+          ctx.beginPath(); ctx.arc(X(t[i]), Y(v), 3.2, 0, 7); ctx.fill();
+        }
+      }
+    }
+  }
+  onMove(ev){
+    if (!this.data) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const w = this.canvas.clientWidth;
+    const M = {l: 52, r: 10};
+    const e = this.extent();
+    const frac = (ev.clientX - rect.left - M.l) / (w - M.l - M.r);
+    const tx = e.x0 + Math.min(1, Math.max(0, frac)) * (e.x1 - e.x0);
+    const t = this.data.t;
+    let lo = 0, hi = t.length - 1;
+    while (hi - lo > 1){
+      const mid = (lo + hi) >> 1;
+      (t[mid] < tx) ? lo = mid : hi = mid;
+    }
+    this.hover = (tx - t[lo] < t[hi] - tx) ? lo : hi;
+    this.draw();
+    const unit = this.opts.unit || "";
+    const dg = this.opts.digits ?? 3;
+    let html = `<div class="t">t = ${t[this.hover].toFixed(5)} s</div>`;
+    for (const s of this.data.series){
+      const color = cssColor(s.color);
+      const val = s.band
+        ? `${s.min[this.hover].toFixed(dg)} … ${s.max[this.hover].toFixed(dg)}`
+        : s.y[this.hover].toFixed(dg);
+      html += `<div><span class="sw" style="background:${color}"></span>` +
+        `${s.label}: ${val} ${unit}</div>`;
+    }
+    this.tip.innerHTML = html;
+    this.tip.style.display = "block";
+    const wrap = this.canvas.parentElement.getBoundingClientRect();
+    let x = ev.clientX - wrap.left + 14, y = ev.clientY - wrap.top + 10;
+    if (x + this.tip.offsetWidth > wrap.width - 4)
+      x -= this.tip.offsetWidth + 26;
+    this.tip.style.left = x + "px";
+    this.tip.style.top = y + "px";
+  }
+}
+function formatNumber(v){
+  const a = Math.abs(v);
+  if (a >= 1000) return v.toFixed(0);
+  if (a >= 10 || a === 0) return +v.toFixed(1) + "";
+  return +v.toFixed(2) + "";
+}
+
+/* ---------------- page logic ---------------- */
+const charts = {
+  overview: new Chart($("#chart-overview"), {unit: "°", digits: 2}),
+  pos: new Chart($("#chart-pos"), {unit: "°", digits: 2}),
+  speed: new Chart($("#chart-speed"), {unit: "rad/s", digits: 3}),
+  voltage: new Chart($("#chart-voltage"), {unit: "V", digits: 3}),
+};
+let lastResult = null, lastBuild = null;
+
+function fillSelect(select, entries, textarea){
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.textContent = t("pick_example");
+  first.value = "";
+  select.appendChild(first);
+  for (const e of entries){
+    const option = document.createElement("option");
+    option.value = e.file;
+    option.textContent = e.file;
+    select.appendChild(option);
+  }
+  select.onchange = () => {
+    const found = entries.find(e => e.file === select.value);
+    if (found) textarea.value = found.content;
+  };
+}
+function wireFile(input, textarea, select){
+  input.onchange = () => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { textarea.value = reader.result; select.value = ""; };
+    reader.readAsText(file);
+    input.value = "";
+  };
+}
+
+let timer = null, t0 = 0;
+function setBusy(busy, message){
+  $("#run-btn").disabled = busy;
+  $("#build-btn").disabled = busy;
+  $("#clear-btn").disabled = busy;
+  const status = $("#status");
+  status.classList.remove("error");
+  clearInterval(timer);
+  if (busy){
+    t0 = performance.now();
+    const tick = () => status.innerHTML = `<span class="spinner"></span>` +
+      `${message} ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+    tick();
+    timer = setInterval(tick, 100);
+  } else {
+    status.textContent = message || "";
+  }
+}
+function showError(message){
+  setBusy(false);
+  const status = $("#status");
+  status.classList.add("error");
+  status.textContent = message;
+}
+function saveInputs(){
+  localStorage.setItem("sim2ui", JSON.stringify({
+    plan: $("#plan-text").value,
+    physical: $("#physical-text").value,
+    duration: $("#duration").value,
+  }));
+}
+
+async function post(url, body){
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || response.statusText);
+  return data;
+}
+
+function renderBuild(d){
+  $("#build-chips").innerHTML =
+    `<span class="chip">${t("chip_oneway", {v: d.total_duration_ms})}</span>` +
+    `<span class="chip">${t("chip_fps", {v: d.implied_fps})}</span>` +
+    `<span class="chip">${t("chip_start", {v: d.start_position_deg})}</span>` +
+    `<span class="chip">${t("chip_endpoints", {v: d.endpoints.length})}</span>`;
+  $("#endpoint-rows").innerHTML = d.endpoints.map((p, i) =>
+    `<tr><td>${i}${p.final ? t("ep_final") : ""}</td><td>${p.time_ms}</td>` +
+    `<td>${p.position_deg}</td><td>${p.speed_deg_s}</td></tr>`).join("");
+  $("#build-result").hidden = false;
+}
+async function buildPlan(){
+  setBusy(true, t("building"));
+  try {
+    const d = await post("/api/build", {plan_yaml: $("#plan-text").value});
+    saveInputs();
+    lastBuild = d;
+    renderBuild(d);
+    setBusy(false, t("build_ok"));
+  } catch (err){
+    $("#build-result").hidden = true;
+    showError(err.message);
+  }
+}
+
+function statRow(key, value){
+  return `<tr><td class="k">${key}</td><td>${value}</td></tr>`;
+}
+function renderResults(d){
+  $("#placeholder").hidden = true;
+  const banner = $("#error-banner");
+  if (d.error){
+    banner.hidden = false;
+    banner.textContent = t("controller_error",
+                           {t: d.error_time_s.toFixed(5)});
+  } else {
+    banner.hidden = true;
+  }
+  $("#run-title").textContent = d.name;
+  $("#log-link").href = d.log_path;
+  const rows = [];
+  const fpsTarget = d.frame_target_ms
+    ? " " + t("stat_fps_target", {v: (1000 / d.frame_target_ms).toFixed(3)})
+    : "";
+  rows.push(statRow(t("stat_fps"), `${d.fps.toFixed(3)} FPS${fpsTarget}`));
+  rows.push(statRow(t("stat_frame"),
+    `${d.frame_min_ms.toFixed(3)} / ${d.frame_max_ms.toFixed(3)} ms`));
+  rows.push(statRow(t("stat_amplitude"),
+    `${d.amplitude_negative_deg.toFixed(2)}° … ` +
+    `+${d.amplitude_positive_deg.toFixed(2)}°`));
+  rows.push(statRow(t("stat_peak"),
+    `${d.peak_deg.toFixed(2)}° / ${d.bumper_deg.toFixed(1)}° / ` +
+    `${d.margin_deg.toFixed(2)}°`));
+  rows.push(statRow(t("stat_speed"),
+    `${d.speed_max_rad_s.toFixed(2)} rad/s` +
+    `（${(d.speed_max_rad_s * 180 / Math.PI).toFixed(0)}°/s）`));
+  if (d.center_error_deg !== null)
+    rows.push(statRow(t("stat_linearity"),
+      t("stat_linearity_v", {v: d.center_error_deg.toFixed(3)})));
+  rows.push(statRow(t("stat_power"), `${d.power_w.toFixed(3)} W`));
+  rows.push(statRow(t("stat_voltage"),
+    t("stat_voltage_v", {v: d.voltage_max_v.toFixed(2)})));
+  rows.push(statRow(t("stat_saturation"),
+    `${d.saturation_percent.toFixed(2)} %`));
+  $("#stats-rows").innerHTML = rows.join("");
+  $("#stats-card").hidden = false;
+
+  const bumperRefs = [
+    {y: d.bumper_deg, label: `bumper ±${d.bumper_deg.toFixed(1)}°`},
+    {y: -d.bumper_deg},
+  ];
+  charts.overview.setData(d.overview.t, [{
+    band: true, label: t("series_pos"), color: "--actual",
+    min: d.overview.position_min_deg, max: d.overview.position_max_deg,
+  }], bumperRefs);
+  charts.pos.setData(d.zoom.t, [
+    {label: t("legend_cmd"), color: "--command", dash: true,
+     y: d.zoom.position_command_deg},
+    {label: t("legend_actual"), color: "--actual", y: d.zoom.position_deg},
+  ], bumperRefs);
+  charts.speed.setData(d.zoom.t, [
+    {label: t("legend_cmd"), color: "--command", dash: true,
+     y: d.zoom.speed_command_rad_s},
+    {label: t("legend_actual"), color: "--actual", y: d.zoom.speed_rad_s},
+  ]);
+  charts.voltage.setData(d.zoom.t, [
+    {label: t("series_volt"), color: "--drive", y: d.zoom.voltage_v},
+  ]);
+  document.querySelectorAll(".chart-card").forEach(c => c.hidden = false);
+}
+
+async function runSim(){
+  setBusy(true, t("running"));
+  saveInputs();
+  try {
+    const d = await post("/api/simulate", {
+      plan_yaml: $("#plan-text").value,
+      physical_yaml: $("#physical-text").value,
+      duration_s: parseFloat($("#duration").value),
+    });
+    setBusy(false, t("done", {s: d.duration_s}));
+    lastResult = d;
+    renderResults(d);
+  } catch (err){
+    showError(err.message);
+  }
+}
+
+async function clearCache(){
+  if (!confirm(t("clear_confirm"))) return;
+  try {
+    const d = await post("/api/clear_cache", {});
+    $("#log-link").removeAttribute("href");
+    setBusy(false, t("cleared", {
+      n: d.deleted, mb: (d.freed_bytes / 1048576).toFixed(1)}));
+  } catch (err){
+    showError(err.message);
+  }
+}
+
+async function init(){
+  const params = new URLSearchParams(location.search);
+  const nav = (navigator.language || "en").toLowerCase();
+  lang = params.get("lang") || localStorage.getItem("sim2lang") ||
+    (nav.startsWith("zh") ? "zh" : nav.startsWith("ja") ? "ja" : "en");
+  if (!I18N[lang]) lang = "en";
+  applyLang();
+  document.querySelectorAll("#lang-switch button").forEach(b => {
+    b.onclick = () => setLang(b.dataset.lang);
+  });
+  $("#run-btn").onclick = runSim;
+  $("#build-btn").onclick = buildPlan;
+  $("#clear-btn").onclick = clearCache;
+  const examples = await (await fetch("/api/examples")).json();
+  fillSelect($("#plan-example"), examples.plans, $("#plan-text"));
+  fillSelect($("#physical-example"), examples.physicals, $("#physical-text"));
+  wireFile($("#plan-file"), $("#plan-text"), $("#plan-example"));
+  wireFile($("#physical-file"), $("#physical-text"), $("#physical-example"));
+  const saved = JSON.parse(localStorage.getItem("sim2ui") || "null");
+  if (saved){
+    $("#plan-text").value = saved.plan;
+    $("#physical-text").value = saved.physical;
+    $("#duration").value = saved.duration;
+  } else {
+    if (examples.plans.length){
+      $("#plan-example").value = examples.plans[0].file;
+      $("#plan-text").value = examples.plans[0].content;
+    }
+    if (examples.physicals.length){
+      $("#physical-example").value = examples.physicals[0].file;
+      $("#physical-text").value = examples.physicals[0].content;
+    }
+  }
+  if (params.has("autorun")) runSim();
+}
+init();
+</script>
+</body>
+</html>

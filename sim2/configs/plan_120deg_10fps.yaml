@@ -1,0 +1,13 @@
+# PLAN_10_FPS_120_DEGREES in plan.c (firmware profile 5).  The half bounce is
+# twice that of the 20 FPS version, so the constant speed and the bounce
+# trajectory match those of the 20 FPS version and the bounce rides the magnet
+# bumpers the same way.
+name: 120deg_10fps
+type: constant
+half_bounce_duration_s: 12.6e-3
+entire_duration_s: 100.0e-3
+bounce_start_deg: 26.5
+gain_position_v_deg: 2.5
+gain_speed_v_s_deg: 19.845e-3
+center_speed_rad_s: 12.5
+frame_duration_ms: 100.0

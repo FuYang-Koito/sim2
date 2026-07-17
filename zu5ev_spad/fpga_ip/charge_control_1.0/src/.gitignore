@@ -1,0 +1,6 @@
+charge_table_blkmem/**
+!charge_table_blkmem/charge_table_blkmem.xci
+tx2rxm_mem/**
+!tx2rxm_mem/tx2rxm_mem.xci
+prob_charge_table_blkmem/**
+!prob_charge_table_blkmem/prob_charge_table_blkmem.xci

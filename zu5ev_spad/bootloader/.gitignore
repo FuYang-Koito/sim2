@@ -1,0 +1,16 @@
+.metadata
+.Xil
+RemoteSystemsTempFiles
+spad-platform/
+ssbl-system/
+.analytics
+_ide
+.cproject
+.project
+*.prj
+*.sprj
+!5ev_fsbl.elf
+.vscode/*
+!.vscode/c_cpp_properties.json
+ssbl/src/README.txt
+sd_card

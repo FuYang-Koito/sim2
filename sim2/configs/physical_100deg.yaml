@@ -1,0 +1,17 @@
+# The 100° FOV hardware, defaults from sim/test_motion_compute.cpp.
+name: 100deg
+# The position of the magnet bumpers.
+bumper_asymptote_deg: 32.0
+# The moment of inertia in kg m².
+moment_of_inertia_kg_m2: 3.15e-5
+# The bumper torque is about inversely proportional to the angle cubed; this
+# factor is in N m rad³.
+bumper_torque_factor_nm_rad3: 2.0e-4
+# The coil resistance in Ω, including the switches and the wiring.
+resistance_ohm: 6.3
+# The coil inductance in H.
+inductance_h: 3.15e-3
+# The motor speed constant in rad / (s V).
+kv_rad_s_v: 31.5
+# The start position in rad, off center so the index is not found instantly.
+initial_position_rad: 0.16

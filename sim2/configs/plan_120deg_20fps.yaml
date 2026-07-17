@@ -1,0 +1,10 @@
+# PLAN_20_FPS_120_DEGREES in plan.c (firmware profile 4).
+name: 120deg_20fps
+type: constant
+half_bounce_duration_s: 6.3e-3
+entire_duration_s: 50.0e-3
+bounce_start_deg: 26.5
+gain_position_v_deg: 2.5
+gain_speed_v_s_deg: 19.845e-3
+center_speed_rad_s: 25.0
+frame_duration_ms: 50.0

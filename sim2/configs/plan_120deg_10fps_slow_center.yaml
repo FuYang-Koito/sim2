@@ -1,0 +1,17 @@
+# PLAN_10_FPS_SLOW_CENTER_120_DEGREES in plan.c (firmware profile 6).  The
+# half bounce is longer than the 100° version so the magnet bumpers supply
+# most of the reversal torque; the slow center part is shorter in time so the
+# fast part does not need to be much faster than the 100° version.
+name: 120deg_10fps_slow_center
+type: slow_center
+transition_jerk_duration_s: 4.0e-3
+transition_acceleration_duration_s: 5.0e-3
+half_bounce_duration_s: 8.0e-3
+const_slow_half_duration_s: 15.0e-3
+entire_duration_s: 100.0e-3
+bounce_start_deg: 26.5
+slow_top_deg: 7.5
+gain_position_v_deg: 25.0
+gain_speed_v_s_deg: 63.0e-3
+center_speed_rad_s: 7.9
+frame_duration_ms: 100.0

@@ -1,0 +1,2 @@
+[registries]
+cepton = { index = "sparse+http://10.11.0.31:27283/api/v1/crates/", token = "9ZmcQOEXq2WQktiutFguMV4PRrNvgw9x" }

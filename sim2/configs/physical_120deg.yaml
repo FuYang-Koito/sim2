@@ -1,0 +1,9 @@
+# The 120° FOV hardware, defaults from sim/test_motion_compute.cpp.
+name: 120deg
+bumper_asymptote_deg: 37.0
+moment_of_inertia_kg_m2: 5.0e-5
+bumper_torque_factor_nm_rad3: 2.0e-4
+resistance_ohm: 6.3
+inductance_h: 3.15e-3
+kv_rad_s_v: 31.5
+initial_position_rad: 0.16
