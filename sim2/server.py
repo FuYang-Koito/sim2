@@ -190,6 +190,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/" or path == "/index.html":
             with open(os.path.join(WEB_DIR, "index.html"), "rb") as f:
                 self._send(200, "text/html; charset=utf-8", f.read())
+        elif path == "/docs" or path == "/docs.html":
+            with open(os.path.join(WEB_DIR, "docs.html"), "rb") as f:
+                self._send(200, "text/html; charset=utf-8", f.read())
         elif path == "/api/examples":
             self._send_json(200, _examples())
         elif path.startswith("/out/"):

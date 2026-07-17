@@ -28,6 +28,9 @@ header{display:flex;align-items:center;gap:12px;padding:8px 18px;
 header h1{font-size:15px;margin:0;white-space:nowrap}
 header .hint{color:var(--text-2);font-size:12px;flex:1;min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header a.docs-link{font-size:12.5px;color:var(--accent);
+  text-decoration:none;white-space:nowrap;flex:none}
+header a.docs-link:hover{text-decoration:underline}
 .lang{display:flex;border:1px solid var(--border);border-radius:8px;
   overflow:hidden;flex:none}
 .lang button{border:none;border-radius:0;background:transparent;
@@ -114,6 +117,7 @@ canvas{display:block;width:100%;height:215px}
 <header>
   <h1 data-i18n="app_title"></h1>
   <span class="hint" data-i18n="hint"></span>
+  <a class="docs-link" href="/docs" data-i18n="docs_link"></a>
   <div class="lang" id="lang-switch">
     <button data-lang="zh">中文</button>
     <button data-lang="ja">日本語</button>
@@ -220,6 +224,7 @@ const $ = s => document.querySelector(s);
 const I18N = {
 zh: {
   app_title: "sim2 · 镜面运动仿真",
+  docs_link: "参数与公式",
   hint: "plan + 物理参数 → 本地闭环仿真（与固件位级一致的 Python 移植）",
   plan_section: "plan（轨迹计划 YAML）",
   physical_section: "physical（物理参数 YAML）",
@@ -266,6 +271,7 @@ zh: {
 },
 ja: {
   app_title: "sim2 · ミラー運動シミュレーション",
+  docs_link: "パラメータと数式",
   hint: "plan + 物理パラメータ → ローカル閉ループシミュレーション" +
     "（ファームウェアとビット一致の Python 移植）",
   plan_section: "plan（軌道計画 YAML）",
@@ -316,6 +322,7 @@ ja: {
 },
 en: {
   app_title: "sim2 · Mirror Motion Simulation",
+  docs_link: "Parameters & formulas",
   hint: "plan + physical parameters → local closed-loop simulation " +
     "(bit-exact Python port of the firmware)",
   plan_section: "plan (trajectory YAML)",

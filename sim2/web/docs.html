@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sim2 · docs</title>
+<style>
+:root{
+  --bg:#f4f4f2; --surface:#fcfcfb; --border:#e2e1dc; --grid:#e4e3df;
+  --text:#0b0b0b; --text-2:#52514e; --ref:#a7a69e;
+  --accent:#2a78d6; --danger:#e34948;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111110; --surface:#1a1a19; --border:#33322f; --grid:#2c2b28;
+    --text:#ffffff; --text-2:#c3c2b7; --ref:#6f6e66;
+    --accent:#3987e5; --danger:#e66767;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.6 system-ui,-apple-system,"Noto Sans CJK SC",
+  "Noto Sans CJK JP",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:8px 18px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:10}
+header h1{font-size:15px;margin:0;white-space:nowrap}
+header .hint{color:var(--text-2);font-size:12px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header a.back{font-size:12.5px;color:var(--accent);text-decoration:none;
+  white-space:nowrap}
+header a.back:hover{text-decoration:underline}
+.lang{display:flex;border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;flex:none}
+.lang button{border:none;border-radius:0;background:transparent;
+  color:var(--text-2);font-size:12px;padding:4px 10px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--border)}
+.lang button.active{background:var(--accent);color:#fff}
+main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:15px;font-weight:700;margin:0 0 10px}
+h3{font-size:13px;font-weight:600;color:var(--text-2);margin:16px 0 6px}
+p{margin:6px 0;color:var(--text)}
+p.note{color:var(--text-2);font-size:12.5px}
+code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--bg);border:1px solid var(--border);border-radius:4px;
+  padding:1px 5px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;
+  margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--text-2);padding:6px 10px;
+  background:var(--bg);white-space:nowrap}
+td{padding:5px 10px;border-top:1px solid var(--border);vertical-align:top}
+td.key{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;
+  white-space:nowrap}
+td.unit,td.def{white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.req{color:var(--danger);font-weight:600}
+.formula{background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;margin:8px 0;overflow-x:auto;
+  font:14px/2 "STIX Two Math","Cambria Math",Georgia,serif;
+  white-space:nowrap}
+.formula .var{font-style:italic}
+sub,sup{font-size:72%}
+.sym-grid{display:grid;grid-template-columns:max-content 1fr;
+  gap:2px 14px;font-size:12.5px;margin:8px 0}
+.sym-grid .s{font:13px/1.7 "STIX Two Math","Cambria Math",Georgia,serif;
+  font-style:italic;white-space:nowrap}
+.sym-grid .d{color:var(--text-2)}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title"></h1>
+  <span class="hint" data-i18n="subtitle"></span>
+  <a class="back" href="/" data-i18n="back"></a>
+  <div class="lang" id="lang-switch">
+    <button data-lang="zh">中文</button>
+    <button data-lang="ja">日本語</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+<main>
+
+<div class="card">
+  <h2 data-i18n="plan_h"></h2>
+  <p data-i18n="plan_intro"></p>
+  <h3 data-i18n="plan_common_h"></h3>
+  <div class="table-wrap"><table id="tbl-plan-common"></table></div>
+  <h3 data-i18n="plan_slow_h"></h3>
+  <p data-i18n="plan_slow_intro"></p>
+  <div class="table-wrap"><table id="tbl-plan-slow"></table></div>
+  <p class="note" data-i18n="plan_note_yaml"></p>
+  <p class="note" data-i18n="plan_note_gain"></p>
+</div>
+
+<div class="card">
+  <h2 data-i18n="phys_h"></h2>
+  <p data-i18n="phys_intro"></p>
+  <div class="table-wrap"><table id="tbl-phys"></table></div>
+  <p class="note" data-i18n="phys_note"></p>
+</div>
+
+<div class="card">
+  <h2 data-i18n="model_h"></h2>
+  <p data-i18n="model_intro"></p>
+
+  <h3 data-i18n="sym_h"></h3>
+  <div class="sym-grid" id="sym-grid"></div>
+
+  <h3 data-i18n="elec_h"></h3>
+  <p data-i18n="elec_p"></p>
+  <div class="formula">
+    i<sub>n+1</sub> = i<sub>n</sub> + (Δt / L) · ( V −
+    ω<sub>n</sub> / K<sub>v</sub> − R · i<sub>n</sub> )
+  </div>
+
+  <h3 data-i18n="torque_h"></h3>
+  <p data-i18n="torque_p"></p>
+  <div class="formula">
+    τ<sub>motor</sub> = ( i<sub>n</sub> + i<sub>n+1</sub> ) /
+    ( 2 · K<sub>v</sub> )
+  </div>
+
+  <h3 data-i18n="bumper_h"></h3>
+  <p data-i18n="bumper_p"></p>
+  <div class="formula">
+    τ<sub>bumper</sub> = k<sub>b</sub> · (
+    1 / (θ − θ<sub>b</sub>)³ + 1 / (θ + θ<sub>b</sub>)³ )
+  </div>
+
+  <h3 data-i18n="mech_h"></h3>
+  <p data-i18n="mech_p"></p>
+  <div class="formula">
+    ω<sub>n+1</sub> = ω<sub>n</sub> + (Δt / J) ·
+    ( τ<sub>motor</sub> + τ<sub>bumper</sub> )<br>
+    θ<sub>n+1</sub> = θ<sub>n</sub> + (Δt / 2) ·
+    ( ω<sub>n</sub> + ω<sub>n+1</sub> )
+  </div>
+  <p class="note" data-i18n="mech_note"></p>
+
+  <h3 data-i18n="sensor_h"></h3>
+  <p data-i18n="sensor_p"></p>
+  <div class="formula">
+    position<sub>counts</sub> = round( θ · (180/π) · 2048 )<br>
+    speed<sub>counts/cycle</sub> = float32( ω · (180/π) · 2048 · 20 μs )
+  </div>
+</div>
+
+<div class="card">
+  <h2 data-i18n="ctrl_h"></h2>
+  <p data-i18n="ctrl_intro"></p>
+
+  <h3 data-i18n="pd_h"></h3>
+  <div class="formula">
+    u = K<sub>p</sub> · ( θ<sub>cmd</sub> − θ<sub>meas</sub> ) +
+    K<sub>s</sub> · ( ω<sub>cmd</sub> − ω<sub>meas</sub> )
+  </div>
+  <p class="note" data-i18n="pd_note"></p>
+
+  <h3 data-i18n="filter_h"></h3>
+  <p data-i18n="filter_p"></p>
+  <div class="formula">
+    y<sub>n</sub> = b₀·u<sub>n</sub> + s₁<br>
+    s₁ ← s₂ + b₁·u<sub>n</sub> − a₁·y<sub>n</sub><br>
+    s₂ ← b₂·u<sub>n</sub> − a₂·y<sub>n</sub>
+  </div>
+
+  <h3 data-i18n="limit_h"></h3>
+  <div class="formula">
+    V<sub>out</sub> = clamp( V<sub>ff</sub> + y ,
+    −10 V … +10 V )
+  </div>
+  <p class="note" data-i18n="limit_note"></p>
+  <p class="note" data-i18n="delay_note"></p>
+</div>
+
+<div class="card">
+  <h2 data-i18n="const_h"></h2>
+  <p data-i18n="const_intro"></p>
+  <div class="table-wrap"><table id="tbl-const"></table></div>
+</div>
+
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------------- i18n: page strings ---------------- */
+const I18N = {
+zh: {
+  title: "sim2 · 参数与公式",
+  subtitle: "plan / physical YAML 可调参数一览与仿真所用物理公式",
+  back: "← 返回仿真",
+  th_key: "键", th_unit: "单位", th_desc: "含义",
+  th_def100: "100° 默认", th_def120: "120° 默认",
+  th_item: "常量", th_value: "值",
+  required: "必填",
+  optional: "可选",
+  stats_only: "仅统计用",
+
+  plan_h: "plan YAML — 轨迹计划参数",
+  plan_intro: "对应固件 plan.c 里的编译期参数。type: constant 是两端 " +
+    "bounce + 中间恒速直线段（对应 DEFINE_PLAN_CONSTANT）；" +
+    "type: slow_center 在中心增加一段慢速区，用恒 jerk / 恒加速度 / " +
+    "恒 jerk 三段过渡衔接（对应 PLAN_10_FPS_SLOW_CENTER）。",
+  plan_common_h: "通用键（两种 type 都需要）",
+  plan_slow_h: "slow_center 追加键",
+  plan_slow_intro: "type: slow_center 时在通用键之外还需以下键：",
+  plan_note_yaml: "注意：YAML 科学计数请写成带小数点的形式（6.3e-3、" +
+    "100.0e-3）；不带小数点的 1e-3 会被 YAML 1.1 当成字符串而报错。",
+  plan_note_gain: "增益参考：固件的恒速 profile 用松跟随" +
+    "（2.5 V/°、19.845e-3 V·s/°），slow_center 用全增益" +
+    "（25.0 V/°、63.0e-3 V·s/°）。configs/ 里的示例可当模板复制修改。",
+
+  phys_h: "physical YAML — 物理参数",
+  phys_intro: "plant 模型参数，对应 sim/test_motion_compute.cpp 的 " +
+    "plant_t。下方物理模型公式中的符号一并列出。",
+  phys_note: "bumper_asymptote_deg 和 moment_of_inertia_kg_m2 必填，" +
+    "其余键可省略（取默认值）。两个 YAML 里出现未知键都会直接报错" +
+    "（防拼写错误）。",
+
+  model_h: "物理模型（plant）公式",
+  model_intro: "每个控制周期（20 μs）内，plant 以 Δt = 4 μs 的子步长" +
+    "积分 5 次（对应硬件 PWM 周期）。每个子步依次计算以下各式。",
+  sym_h: "符号",
+  elec_h: "1. 线圈电路（R-L + 反电动势）",
+  elec_p: "线圈电流由驱动电压、与转速成正比的反电动势 ω/Kv 和电阻压降" +
+    "决定，前向欧拉积分：",
+  torque_h: "2. 电机力矩",
+  torque_p: "力矩常数为速度常数的倒数 1/Kv；用新旧电流的梯形平均：",
+  bumper_h: "3. 磁性缓冲器力矩",
+  bumper_p: "两端的磁性缓冲器各贡献一项，力矩近似与到渐近位置 ±θb 的" +
+    "角距离的三次方成反比（符号随分母自然给出回推方向）：",
+  mech_h: "4. 转动方程",
+  mech_p: "速度用半隐式欧拉，位置用新旧速度的梯形平均：",
+  mech_note: "编码器 Z 索引：当 θ 在某个子步内跨过 0 时置 z_found；" +
+    "在此之前控制器读到的位置恒为 0。",
+  sensor_h: "5. 传感器换算（plant → 控制器）",
+  sensor_p: "控制器读到的是编码器 counts（2048 counts/°）与每周期" +
+    "增量速度（float32）：",
+
+  ctrl_h: "控制器公式（固件移植）",
+  ctrl_intro: "以下与固件 loop.c 逐位一致，全部用 float32 计算。" +
+    "每 20 μs 迭代一次。",
+  pd_h: "PD 反馈",
+  pd_note: "Kp 即 plan 里的 gain_position_v_deg（V/°），Ks 即 " +
+    "gain_speed_v_s_deg（V·s/°）；固件内部把它们换算到 DAC counts / " +
+    "encoder counts 并把滤波器的 b₀ 预先折入增益。",
+  filter_h: "输出滤波器（biquad，转置直接 II 型）",
+  filter_p: "2 阶 Butterworth 低通，截止 1 kHz，采样 50 kHz" +
+    "（scipy.signal.butter(2, 1e3, fs=50e3)）。s₁、s₂ 为滤波器状态：",
+  limit_h: "前馈与输出钳位",
+  limit_note: "输出量化为 DAC counts（1 count = 2.5·2⁻¹⁶·20 V ≈ " +
+    "0.763 mV），钳位 ±13107 counts = ±10 V；若输出为 NaN 则置 " +
+    "error 停机。V_ff 是 plan 给出的前馈电压（找 Z 前的开环方波，" +
+    "闭环段为 0）。",
+  delay_note: "控制输出有一拍延迟：本周期由测量算出的电压，下一周期" +
+    "才施加到 plant 上。",
+
+  const_h: "固定常量",
+  const_intro: "以下常量随固件硬件设计固定，YAML 不可调：",
+},
+ja: {
+  title: "sim2 · パラメータと数式",
+  subtitle: "plan / physical YAML の調整可能パラメータ一覧と" +
+    "シミュレーションで使う物理式",
+  back: "← シミュレーションに戻る",
+  th_key: "キー", th_unit: "単位", th_desc: "意味",
+  th_def100: "100° デフォルト", th_def120: "120° デフォルト",
+  th_item: "定数", th_value: "値",
+  required: "必須",
+  optional: "任意",
+  stats_only: "統計専用",
+
+  plan_h: "plan YAML — 軌道計画パラメータ",
+  plan_intro: "ファームウェア plan.c のコンパイル時パラメータに対応。" +
+    "type: constant は両端 bounce + 中央の等速直線区間" +
+    "（DEFINE_PLAN_CONSTANT 相当）。type: slow_center は中央に低速区間を" +
+    "追加し、一定 jerk / 一定加速度 / 一定 jerk の 3 区間で遷移する" +
+    "（PLAN_10_FPS_SLOW_CENTER 相当）。",
+  plan_common_h: "共通キー（両 type で必要）",
+  plan_slow_h: "slow_center の追加キー",
+  plan_slow_intro: "type: slow_center では共通キーに加えて以下が必要：",
+  plan_note_yaml: "注意：YAML の指数表記は小数点付きで書くこと（6.3e-3、" +
+    "100.0e-3）。小数点なしの 1e-3 は YAML 1.1 では文字列と解釈され" +
+    "エラーになります。",
+  plan_note_gain: "ゲインの目安：ファームウェアの等速 profile は緩い追従" +
+    "（2.5 V/°、19.845e-3 V·s/°）、slow_center はフルゲイン" +
+    "（25.0 V/°、63.0e-3 V·s/°）。configs/ のサンプルをテンプレートに" +
+    "コピーして編集できます。",
+
+  phys_h: "physical YAML — 物理パラメータ",
+  phys_intro: "plant モデルのパラメータ。sim/test_motion_compute.cpp の " +
+    "plant_t に対応。下の物理モデル式で使う記号も併記します。",
+  phys_note: "bumper_asymptote_deg と moment_of_inertia_kg_m2 は必須、" +
+    "他のキーは省略可（デフォルト値を使用）。両 YAML とも未知のキーが" +
+    "あれば即エラーになります（typo 防止）。",
+
+  model_h: "物理モデル（plant）の数式",
+  model_intro: "各制御周期（20 μs）の間、plant は Δt = 4 μs のサブステップ" +
+    "で 5 回積分します（ハードウェアの PWM 周期に対応）。各サブステップで" +
+    "以下の式を順に計算します。",
+  sym_h: "記号",
+  elec_h: "1. コイル回路（R-L + 逆起電力）",
+  elec_p: "コイル電流は駆動電圧、回転速度に比例する逆起電力 ω/Kv、" +
+    "抵抗の電圧降下で決まり、前進オイラー法で積分します：",
+  torque_h: "2. モータートルク",
+  torque_p: "トルク定数は速度定数の逆数 1/Kv。新旧電流の台形平均を" +
+    "使います：",
+  bumper_h: "3. 磁気バンパーのトルク",
+  bumper_p: "両端の磁気バンパーがそれぞれ 1 項を寄与し、トルクは漸近位置 " +
+    "±θb までの角距離の 3 乗にほぼ反比例します（符号は分母から自然に" +
+    "押し戻し方向になります）：",
+  mech_h: "4. 回転の運動方程式",
+  mech_p: "速度は半陰的オイラー、位置は新旧速度の台形平均：",
+  mech_note: "エンコーダ Z インデックス：あるサブステップ内で θ が 0 を" +
+    "横切ると z_found が立つ。それまでコントローラが読む位置は常に 0。",
+  sensor_h: "5. センサー換算（plant → コントローラ）",
+  sensor_p: "コントローラが読むのはエンコーダ counts（2048 counts/°）と" +
+    "1 周期あたりの増分速度（float32）：",
+
+  ctrl_h: "コントローラの数式（ファームウェア移植）",
+  ctrl_intro: "以下はファームウェア loop.c とビット単位で一致し、すべて " +
+    "float32 で計算します。20 μs ごとに 1 回反復します。",
+  pd_h: "PD フィードバック",
+  pd_note: "Kp は plan の gain_position_v_deg（V/°）、Ks は " +
+    "gain_speed_v_s_deg（V·s/°）。ファームウェア内部では DAC counts / " +
+    "エンコーダ counts に換算され、フィルタの b₀ もゲインに事前に" +
+    "織り込まれます。",
+  filter_h: "出力フィルタ（biquad、転置直接型 II）",
+  filter_p: "2 次 Butterworth ローパス、カットオフ 1 kHz、サンプリング " +
+    "50 kHz（scipy.signal.butter(2, 1e3, fs=50e3)）。s₁、s₂ は" +
+    "フィルタ状態：",
+  limit_h: "フィードフォワードと出力クランプ",
+  limit_note: "出力は DAC counts に量子化され（1 count = 2.5·2⁻¹⁶·20 V ≈ " +
+    "0.763 mV）、±13107 counts = ±10 V にクランプ。出力が NaN の場合は " +
+    "error を立てて停止。V_ff は plan が与えるフィードフォワード電圧" +
+    "（Z 発見前の開ループ方形波。閉ループ区間では 0）。",
+  delay_note: "制御出力には 1 サイクルの遅延があります：今周期の測定から" +
+    "計算した電圧は次周期に plant へ印加されます。",
+
+  const_h: "固定定数",
+  const_intro: "以下の定数はファームウェア／ハードウェア設計で固定されて" +
+    "おり、YAML では変更できません：",
+},
+en: {
+  title: "sim2 · Parameters & Formulas",
+  subtitle: "adjustable plan / physical YAML parameters and the physics " +
+    "used by the simulation",
+  back: "← Back to simulation",
+  th_key: "key", th_unit: "unit", th_desc: "meaning",
+  th_def100: "100° default", th_def120: "120° default",
+  th_item: "constant", th_value: "value",
+  required: "required",
+  optional: "optional",
+  stats_only: "stats only",
+
+  plan_h: "plan YAML — trajectory plan parameters",
+  plan_intro: "These mirror the compile-time parameters of the firmware's " +
+    "plan.c. type: constant is a bounce at each end plus a constant-speed " +
+    "straight segment in between (DEFINE_PLAN_CONSTANT); type: slow_center " +
+    "adds a slow segment at the center, joined by constant-jerk / " +
+    "constant-acceleration / constant-jerk transitions " +
+    "(PLAN_10_FPS_SLOW_CENTER).",
+  plan_common_h: "Common keys (both types)",
+  plan_slow_h: "Extra keys for slow_center",
+  plan_slow_intro: "type: slow_center additionally requires:",
+  plan_note_yaml: "Note: write YAML scientific notation with a decimal " +
+    "point (6.3e-3, 100.0e-3); a bare 1e-3 is parsed as a string by " +
+    "YAML 1.1 and rejected.",
+  plan_note_gain: "Gain reference: the firmware's constant-speed profiles " +
+    "use loose tracking (2.5 V/°, 19.845e-3 V·s/°); slow_center uses full " +
+    "gains (25.0 V/°, 63.0e-3 V·s/°). The examples in configs/ can be " +
+    "copied as templates.",
+
+  phys_h: "physical YAML — plant parameters",
+  phys_intro: "Parameters of the plant model, matching plant_t in " +
+    "sim/test_motion_compute.cpp. The symbols used by the physics " +
+    "formulas below are listed alongside.",
+  phys_note: "bumper_asymptote_deg and moment_of_inertia_kg_m2 are " +
+    "required; the other keys may be omitted (defaults apply). Unknown " +
+    "keys in either YAML are rejected outright (typo protection).",
+
+  model_h: "Plant model formulas",
+  model_intro: "Within each controller period (20 μs) the plant " +
+    "integrates 5 sub-steps of Δt = 4 μs (the hardware PWM period). " +
+    "Each sub-step evaluates the following in order.",
+  sym_h: "Symbols",
+  elec_h: "1. Coil circuit (R-L + back-EMF)",
+  elec_p: "The coil current is driven by the drive voltage, the back-EMF " +
+    "ω/Kv proportional to the rotation speed, and the resistive drop, " +
+    "integrated with forward Euler:",
+  torque_h: "2. Motor torque",
+  torque_p: "The torque constant is the reciprocal of the speed constant, " +
+    "1/Kv; the trapezoid of the old and new currents is used:",
+  bumper_h: "3. Magnet bumper torque",
+  bumper_p: "Each end's magnet bumper contributes one term; the torque is " +
+    "approximately inversely proportional to the cube of the angular " +
+    "distance to the asymptote positions ±θb (the sign of the denominator " +
+    "naturally pushes back toward the center):",
+  mech_h: "4. Rotational dynamics",
+  mech_p: "Semi-implicit Euler for the speed, trapezoid of old and new " +
+    "speeds for the position:",
+  mech_note: "Encoder Z index: z_found is set when θ crosses 0 within a " +
+    "sub-step; until then the position the controller reads is always 0.",
+  sensor_h: "5. Sensor conversion (plant → controller)",
+  sensor_p: "The controller reads encoder counts (2048 counts/°) and a " +
+    "per-cycle incremental speed (float32):",
+
+  ctrl_h: "Controller formulas (firmware port)",
+  ctrl_intro: "The following matches the firmware's loop.c bit for bit, " +
+    "computed entirely in float32, iterating every 20 μs.",
+  pd_h: "PD feedback",
+  pd_note: "Kp is gain_position_v_deg (V/°) from the plan, Ks is " +
+    "gain_speed_v_s_deg (V·s/°); internally the firmware converts them " +
+    "to DAC counts / encoder counts and pre-folds the filter's b₀ into " +
+    "the gains.",
+  filter_h: "Output filter (biquad, transposed direct form 2)",
+  filter_p: "2nd-order Butterworth low-pass, 1 kHz cutoff at 50 kHz " +
+    "sampling (scipy.signal.butter(2, 1e3, fs=50e3)). s₁, s₂ are the " +
+    "filter states:",
+  limit_h: "Feed-forward and output clamp",
+  limit_note: "The output is quantized to DAC counts (1 count = " +
+    "2.5·2⁻¹⁶·20 V ≈ 0.763 mV) and clamped to ±13107 counts = ±10 V; a " +
+    "NaN output raises the error flag and stops the drive. V_ff is the " +
+    "feed-forward voltage from the plan (the open-loop square wave " +
+    "before Z is found; 0 in closed loop).",
+  delay_note: "The control output has a one-cycle delay: the voltage " +
+    "computed from this cycle's measurements is applied to the plant on " +
+    "the next cycle.",
+
+  const_h: "Fixed constants",
+  const_intro: "The following are fixed by the firmware / hardware design " +
+    "and cannot be changed via YAML:",
+},
+};
+const HTML_LANG = {zh: "zh-CN", ja: "ja", en: "en"};
+let lang = "zh";
+function t(key){
+  return (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
+}
+
+/* ---------------- table data (desc per language) ---------------- */
+const PLAN_COMMON = [
+  {k: "name", u: "—", req: "optional", d: {
+    zh: "配置名称，用于输出文件命名；默认取文件名",
+    ja: "設定名。出力ファイル名に使用。デフォルトはファイル名",
+    en: "configuration name used for output files; defaults to the file " +
+      "name"}},
+  {k: "type", u: "—", d: {
+    zh: "constant 或 slow_center",
+    ja: "constant または slow_center",
+    en: "constant or slow_center"}},
+  {k: "half_bounce_duration_s", u: "s", d: {
+    zh: "单个恒 jerk 反转段的时长；完整 bounce 是它的 2 倍",
+    ja: "一定 jerk の反転区間 1 つの長さ。完全な bounce はその 2 倍",
+    en: "duration of one constant-jerk reversal segment; a full bounce " +
+      "is twice this"}},
+  {k: "entire_duration_s", u: "s", d: {
+    zh: "单程总时长；一去一回是它的 2 倍",
+    ja: "片道の総時間。往復はその 2 倍",
+    en: "one-way total duration; a round trip is twice this"}},
+  {k: "bounce_start_deg", u: "°", d: {
+    zh: "bounce 起点角；恒速直线段从 −该角 到 +该角",
+    ja: "bounce 開始角。等速直線区間は −該当角 から +該当角 まで",
+    en: "angle at which the bounce starts; the constant-speed segment " +
+      "runs from −angle to +angle"}},
+  {k: "gain_position_v_deg", u: "V/°", d: {
+    zh: "位置环增益 Kp（见下方控制器公式）",
+    ja: "位置ループゲイン Kp（下のコントローラ式を参照）",
+    en: "position loop gain Kp (see the controller formulas below)"}},
+  {k: "gain_speed_v_s_deg", u: "V·s/°", d: {
+    zh: "速度误差增益 Ks（见下方控制器公式）",
+    ja: "速度誤差ゲイン Ks（下のコントローラ式を参照）",
+    en: "speed error gain Ks (see the controller formulas below)"}},
+  {k: "center_speed_rad_s", u: "rad/s", req: "stats_only", d: {
+    zh: "中心 ±7.5° 线性度统计的参考速度；不影响仿真本身",
+    ja: "中心 ±7.5° の直線性統計の参照速度。シミュレーション自体には" +
+      "影響しない",
+    en: "reference speed for the center ±7.5° linearity statistic; does " +
+      "not affect the simulation itself"}},
+  {k: "frame_duration_ms", u: "ms", req: "stats_only", d: {
+    zh: "目标帧时长，用于帧率统计与稳态窗口选取；不影响仿真本身",
+    ja: "目標フレーム時間。フレームレート統計と定常窓の選択に使用。" +
+      "シミュレーション自体には影響しない",
+    en: "target frame duration used by the frame-rate statistic and the " +
+      "steady-state window; does not affect the simulation itself"}},
+];
+const PLAN_SLOW = [
+  {k: "transition_jerk_duration_s", u: "s", d: {
+    zh: "过渡中恒 jerk 段的时长",
+    ja: "遷移内の一定 jerk 区間の長さ",
+    en: "duration of the constant-jerk part of the transition"}},
+  {k: "transition_acceleration_duration_s", u: "s", d: {
+    zh: "过渡中恒加速度段的时长",
+    ja: "遷移内の一定加速度区間の長さ",
+    en: "duration of the constant-acceleration part of the transition"}},
+  {k: "const_slow_half_duration_s", u: "s", d: {
+    zh: "中心慢速段的一半时长",
+    ja: "中心低速区間の半分の長さ",
+    en: "half the duration of the central slow segment"}},
+  {k: "slow_top_deg", u: "°", d: {
+    zh: "慢速段从中心到端点的角度",
+    ja: "低速区間の中心から端点までの角度",
+    en: "angle of the slow segment from the center to its end"}},
+];
+const PHYSICAL = [
+  {k: "name", s: "—", u: "—", d100: "—", d120: "—", req: "optional", d: {
+    zh: "配置名称，用于输出文件命名；默认取文件名",
+    ja: "設定名。出力ファイル名に使用。デフォルトはファイル名",
+    en: "configuration name used for output files; defaults to the file " +
+      "name"}},
+  {k: "bumper_asymptote_deg", s: "θ_b", u: "°",
+   d100: "32.0", d120: "37.0", req: "required", d: {
+    zh: "磁性缓冲器渐近位置（两侧对称 ±θb）",
+    ja: "磁気バンパーの漸近位置（両側対称 ±θb）",
+    en: "magnet bumper asymptote position (symmetric, ±θb)"}},
+  {k: "moment_of_inertia_kg_m2", s: "J", u: "kg·m²",
+   d100: "3.15e-5", d120: "5.0e-5", req: "required", d: {
+    zh: "转子（镜面）转动惯量",
+    ja: "ローター（ミラー）の慣性モーメント",
+    en: "moment of inertia of the rotor (mirror)"}},
+  {k: "bumper_torque_factor_nm_rad3", s: "k_b", u: "N·m·rad³",
+   d100: "2.0e-4", d120: "2.0e-4", d: {
+    zh: "缓冲器力矩系数（力矩 ∝ 1/角距³）",
+    ja: "バンパートルク係数（トルク ∝ 1/角距離³）",
+    en: "bumper torque factor (torque ∝ 1/angular-distance³)"}},
+  {k: "resistance_ohm", s: "R", u: "Ω",
+   d100: "6.3", d120: "6.3", d: {
+    zh: "线圈电阻，含开关与走线",
+    ja: "コイル抵抗。スイッチと配線を含む",
+    en: "coil resistance, including the switches and the wiring"}},
+  {k: "inductance_h", s: "L", u: "H",
+   d100: "3.15e-3", d120: "3.15e-3", d: {
+    zh: "线圈电感",
+    ja: "コイルインダクタンス",
+    en: "coil inductance"}},
+  {k: "kv_rad_s_v", s: "K_v", u: "rad/(s·V)",
+   d100: "31.5", d120: "31.5", d: {
+    zh: "电机速度常数；力矩常数为其倒数 1/Kv",
+    ja: "モーター速度定数。トルク定数はその逆数 1/Kv",
+    en: "motor speed constant; the torque constant is its reciprocal " +
+      "1/Kv"}},
+  {k: "initial_position_rad", s: "θ₀", u: "rad",
+   d100: "0.16", d120: "0.16", d: {
+    zh: "初始角，偏离中心以免瞬间找到 Z 索引",
+    ja: "初期角。瞬時に Z インデックスを見つけないよう中心からずらす",
+    en: "initial angle, off center so the Z index is not found " +
+      "instantly"}},
+];
+const SYMBOLS = [
+  {s: "θ, ω, i", d: {
+    zh: "镜面角位置（rad）、角速度（rad/s）、线圈电流（A）——plant 状态",
+    ja: "ミラー角位置（rad）、角速度（rad/s）、コイル電流（A）— plant 状態",
+    en: "mirror angle (rad), angular speed (rad/s), coil current (A) — " +
+      "the plant state"}},
+  {s: "V", d: {
+    zh: "驱动电压（V），由控制器上一拍给出",
+    ja: "駆動電圧（V）。コントローラが前サイクルに出力したもの",
+    en: "drive voltage (V), produced by the controller one cycle earlier"}},
+  {s: "R, L, K_v, J", d: {
+    zh: "电阻、电感、速度常数、转动惯量（physical YAML）",
+    ja: "抵抗、インダクタンス、速度定数、慣性モーメント（physical YAML）",
+    en: "resistance, inductance, speed constant, moment of inertia " +
+      "(physical YAML)"}},
+  {s: "k_b, θ_b", d: {
+    zh: "缓冲器力矩系数、缓冲器渐近位置（physical YAML）",
+    ja: "バンパートルク係数、バンパー漸近位置（physical YAML）",
+    en: "bumper torque factor and bumper asymptote (physical YAML)"}},
+  {s: "Δt", d: {
+    zh: "积分子步长 = 4 μs（每控制周期 5 步）",
+    ja: "積分サブステップ = 4 μs（制御周期あたり 5 ステップ）",
+    en: "integration sub-step = 4 μs (5 per controller period)"}},
+];
+const CONSTANTS = [
+  {k: {zh: "仿真子步长（PWM 周期）", ja: "サブステップ（PWM 周期）",
+       en: "simulation sub-step (PWM period)"}, v: "Δt = 4 μs"},
+  {k: {zh: "控制器周期", ja: "コントローラ周期", en: "controller period"},
+   v: "20 μs（50 kHz）"},
+  {k: {zh: "编码器分辨率", ja: "エンコーダ分解能",
+       en: "encoder resolution"}, v: "2048 counts/°"},
+  {k: {zh: "DAC 电压步进", ja: "DAC 電圧ステップ",
+       en: "DAC voltage increment"},
+   v: "2.5·2⁻¹⁶·20 V ≈ 0.7629 mV/count"},
+  {k: {zh: "输出钳位", ja: "出力クランプ", en: "output clamp"},
+   v: "±13107 counts = ±10 V"},
+  {k: {zh: "输出滤波器", ja: "出力フィルタ", en: "output filter"},
+   v: {zh: "2 阶 Butterworth 低通，1 kHz @ 50 kHz",
+       ja: "2 次 Butterworth ローパス、1 kHz @ 50 kHz",
+       en: "2nd-order Butterworth low-pass, 1 kHz @ 50 kHz"}},
+  {k: {zh: "找 Z 开环方波", ja: "Z 探索の開ループ方形波",
+       en: "before-Z open-loop square wave"},
+   v: {zh: "±0.63 V，半周期 125 ms", ja: "±0.63 V、半周期 125 ms",
+       en: "±0.63 V, 125 ms half period"}},
+  {k: {zh: "plan 时间单位", ja: "plan の時間単位", en: "plan time unit"},
+   v: "2⁻³² s"},
+];
+
+/* ---------------- rendering ---------------- */
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function reqChip(row){
+  if (!row.req) return "";
+  const cls = row.req === "required" ? "req" : "";
+  return ` <span class="${cls}" style="font-size:11px">` +
+    `（${t(row.req)}）</span>`;
+}
+function renderPlanTable(el, rows){
+  el.innerHTML =
+    `<thead><tr><th>${t("th_key")}</th><th>${t("th_unit")}</th>` +
+    `<th>${t("th_desc")}</th></tr></thead><tbody>` +
+    rows.map(r =>
+      `<tr><td class="key">${r.k}</td><td class="unit">${r.u}</td>` +
+      `<td>${esc(r.d[lang] || r.d.zh)}${reqChip(r)}</td></tr>`).join("") +
+    "</tbody>";
+}
+function renderPhysTable(el){
+  el.innerHTML =
+    `<thead><tr><th>${t("th_key")}</th><th></th><th>${t("th_unit")}</th>` +
+    `<th>${t("th_def100")}</th><th>${t("th_def120")}</th>` +
+    `<th>${t("th_desc")}</th></tr></thead><tbody>` +
+    PHYSICAL.map(r =>
+      `<tr><td class="key">${r.k}</td>` +
+      `<td class="unit" style="font-style:italic">${r.s}</td>` +
+      `<td class="unit">${r.u}</td>` +
+      `<td class="def">${r.d100}</td><td class="def">${r.d120}</td>` +
+      `<td>${esc(r.d[lang] || r.d.zh)}${reqChip(r)}</td></tr>`).join("") +
+    "</tbody>";
+}
+function renderConstTable(el){
+  el.innerHTML =
+    `<thead><tr><th>${t("th_item")}</th><th>${t("th_value")}</th>` +
+    `</tr></thead><tbody>` +
+    CONSTANTS.map(r => {
+      const v = typeof r.v === "string" ? r.v : (r.v[lang] || r.v.zh);
+      return `<tr><td>${esc(r.k[lang] || r.k.zh)}</td>` +
+        `<td class="def">${esc(v)}</td></tr>`;
+    }).join("") + "</tbody>";
+}
+function renderSymbols(el){
+  el.innerHTML = SYMBOLS.map(r =>
+    `<span class="s">${esc(r.s)}</span>` +
+    `<span class="d">${esc(r.d[lang] || r.d.zh)}</span>`).join("");
+}
+function applyLang(){
+  document.documentElement.lang = HTML_LANG[lang];
+  document.title = "sim2 · " +
+    (lang === "zh" ? "参数与公式" :
+     lang === "ja" ? "パラメータと数式" : "Parameters & Formulas");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("#lang-switch button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
+  renderPlanTable($("#tbl-plan-common"), PLAN_COMMON);
+  renderPlanTable($("#tbl-plan-slow"), PLAN_SLOW);
+  renderPhysTable($("#tbl-phys"));
+  renderConstTable($("#tbl-const"));
+  renderSymbols($("#sym-grid"));
+}
+function setLang(next){
+  lang = I18N[next] ? next : "en";
+  localStorage.setItem("sim2lang", lang);
+  applyLang();
+}
+
+const params = new URLSearchParams(location.search);
+const nav = (navigator.language || "en").toLowerCase();
+lang = params.get("lang") || localStorage.getItem("sim2lang") ||
+  (nav.startsWith("zh") ? "zh" : nav.startsWith("ja") ? "ja" : "en");
+if (!I18N[lang]) lang = "en";
+applyLang();
+document.querySelectorAll("#lang-switch button").forEach(b => {
+  b.onclick = () => setLang(b.dataset.lang);
+});
+</script>
+</body>
+</html>
