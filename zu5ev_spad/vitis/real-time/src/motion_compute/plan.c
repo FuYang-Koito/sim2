@@ -5,6 +5,51 @@
 
 #include "motion_compute_internal.h"
 
+// --- Tunable inputs for the gain_sim host tool ---------------------------
+// Each parameter defaults to its production value, so an ordinary build (which
+// defines none of these) compiles byte-for-byte identical firmware.  The
+// gain_sim tool recompiles this file with build/sim_params.h force-included to
+// override selected values for a single simulation run.  Only the constant-
+// speed profiles (PLAN_20_FPS, PLAN_10_FPS and their 120-degree variants) are
+// parameterised here.
+#ifndef SIMPARAM_KP_MULT
+#define SIMPARAM_KP_MULT 0.1
+#endif
+#ifndef SIMPARAM_SPEED_MULT
+#define SIMPARAM_SPEED_MULT 0.315
+#endif
+#ifndef SIMPARAM_BOUNCE_START_100_DEG
+#define SIMPARAM_BOUNCE_START_100_DEG 22.0
+#endif
+#ifndef SIMPARAM_BOUNCE_START_120_DEG
+#define SIMPARAM_BOUNCE_START_120_DEG 26.5
+#endif
+#ifndef SIMPARAM_P20_HALF_BOUNCE_S
+#define SIMPARAM_P20_HALF_BOUNCE_S 6.3e-3
+#endif
+#ifndef SIMPARAM_P20_ENTIRE_S
+#define SIMPARAM_P20_ENTIRE_S 50.0e-3
+#endif
+#ifndef SIMPARAM_P10_HALF_BOUNCE_S
+#define SIMPARAM_P10_HALF_BOUNCE_S 8.0e-3
+#endif
+#ifndef SIMPARAM_P10_ENTIRE_S
+#define SIMPARAM_P10_ENTIRE_S 100.0e-3
+#endif
+#ifndef SIMPARAM_P20_120_HALF_BOUNCE_S
+#define SIMPARAM_P20_120_HALF_BOUNCE_S 6.3e-3
+#endif
+#ifndef SIMPARAM_P20_120_ENTIRE_S
+#define SIMPARAM_P20_120_ENTIRE_S 50.0e-3
+#endif
+#ifndef SIMPARAM_P10_120_HALF_BOUNCE_S
+#define SIMPARAM_P10_120_HALF_BOUNCE_S 12.6e-3
+#endif
+#ifndef SIMPARAM_P10_120_ENTIRE_S
+#define SIMPARAM_P10_120_ENTIRE_S 100.0e-3
+#endif
+// -------------------------------------------------------------------------
+
 // For when the trajectory has a constant speed except for the bouncing part.
 // The trajectory consists of a constant speed portion that covers most of the
 // travel.  After it completes, a constant jerk portion brings the target speed
@@ -32,8 +77,8 @@
          average.  It involves making the actual trajectory loosely follow the \
          target.  The feedback coefficients are less than for the changing     \
          speed profile. */                                                     \
-      .loop_config = LOOP_CONFIG(0.1 * GAIN_LARGE_POSITION_KP_V_DEG,           \
-                                 0.315 * GAIN_LARGE_SPEED_V_S_DEG),            \
+      .loop_config = LOOP_CONFIG(SIMPARAM_KP_MULT * GAIN_LARGE_POSITION_KP_V_DEG, \
+                                 SIMPARAM_SPEED_MULT * GAIN_LARGE_SPEED_V_S_DEG), \
       .start_cycle_count = (uint32_t)(TIME_UNIT_S / ITERATION_PERIOD_S *       \
                                       (name##_HALF_BOUNCE_DURATION +           \
                                        name##_CONSTANT_DURATION)),             \
@@ -74,24 +119,26 @@ static const double TIME_UNIT_S = 0x1.0p-32;
 // is measured from 0 to the top or bottom of the straight portion.  There are 2
 // versions of the hardware.  The range of the travel is different
 static const double BOUNCE_START_100_DEGREES =
-    ENCODER_RESOLUTION_COUNT_DEG * 22.0;
+    ENCODER_RESOLUTION_COUNT_DEG * SIMPARAM_BOUNCE_START_100_DEG;
 static const double BOUNCE_START_120_DEGREES =
-    ENCODER_RESOLUTION_COUNT_DEG * 26.5;
+    ENCODER_RESOLUTION_COUNT_DEG * SIMPARAM_BOUNCE_START_120_DEG;
 
-DEFINE_PLAN_CONSTANT(PLAN_20_FPS, 6.3e-3, 50.0e-3, BOUNCE_START_100_DEGREES);
+DEFINE_PLAN_CONSTANT(PLAN_20_FPS, SIMPARAM_P20_HALF_BOUNCE_S,
+                     SIMPARAM_P20_ENTIRE_S, BOUNCE_START_100_DEGREES);
 
-DEFINE_PLAN_CONSTANT(PLAN_10_FPS, 8.0e-3, 100.0e-3, BOUNCE_START_100_DEGREES);
+DEFINE_PLAN_CONSTANT(PLAN_10_FPS, SIMPARAM_P10_HALF_BOUNCE_S,
+                     SIMPARAM_P10_ENTIRE_S, BOUNCE_START_100_DEGREES);
 
-DEFINE_PLAN_CONSTANT(PLAN_20_FPS_120_DEGREES, 6.3e-3, 50.0e-3,
-                     BOUNCE_START_120_DEGREES);
+DEFINE_PLAN_CONSTANT(PLAN_20_FPS_120_DEGREES, SIMPARAM_P20_120_HALF_BOUNCE_S,
+                     SIMPARAM_P20_120_ENTIRE_S, BOUNCE_START_120_DEGREES);
 
 // The half bounce is twice that of the 20 FPS version, so the constant speed
 // and the bounce trajectory match those of the 20 FPS version.  The bounce了
 // rides the magnet bumpers the same way.  The constant speed profiles follow
 // the target loosely, so the coil cannot make up for a bounce that turns
 // farther from the bumpers.
-DEFINE_PLAN_CONSTANT(PLAN_10_FPS_120_DEGREES, 12.6e-3, 100.0e-3,
-                     BOUNCE_START_120_DEGREES);
+DEFINE_PLAN_CONSTANT(PLAN_10_FPS_120_DEGREES, SIMPARAM_P10_120_HALF_BOUNCE_S,
+                     SIMPARAM_P10_120_ENTIRE_S, BOUNCE_START_120_DEGREES);
 
 // The parts at the ends are similar to the case above.  The part of the
 // trajectory between the ends is divided into 9 parts.  The 1st, 5th, and 9th

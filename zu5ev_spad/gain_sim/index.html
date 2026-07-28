@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Gain Sweep · zu5ev mirror sim</title>
+<style>
+  :root {
+    --bg:#f7f8fa; --panel:#fff; --ink:#1a1d21; --muted:#6b7280; --line:#e3e6ea;
+    --accent:#2563eb; --good:#0f9d58; --warn:#d93025; --chip:#eef2ff;
+    --pos:#2563eb; --tgt:#9ca3af; --spd:#0f9d58; --cur:#d9822b; --volt:#7c3aed; --err:#d93025;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#14171c; --panel:#1c2128; --ink:#e7eaee; --muted:#9aa4b2; --line:#2b313a;
+      --accent:#5b9bff; --good:#4ade80; --warn:#ff6b5e; --chip:#20304f;
+      --pos:#5b9bff; --tgt:#6b7280; --spd:#4ade80; --cur:#f2a25c; --volt:#b794f6; --err:#ff6b5e;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans CJK JP",sans-serif; }
+  header { padding:16px 22px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:16px; font-weight:650; }
+  header p { margin:3px 0 0; color:var(--muted); font-size:12.5px; }
+  main { max-width:1180px; margin:0 auto; padding:18px 22px 60px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px; margin-bottom:18px; }
+  .controls { display:flex; flex-wrap:wrap; gap:16px 22px; align-items:flex-end; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:12px; color:var(--muted); font-weight:600; }
+  .field .sub { font-size:11px; color:var(--muted); font-weight:400; }
+  input, select { background:var(--bg); color:var(--ink); border:1px solid var(--line);
+    border-radius:7px; padding:7px 9px; font-size:14px; min-width:110px; }
+  input:focus, select:focus { outline:2px solid var(--accent); outline-offset:0; border-color:transparent; }
+  button { border:0; border-radius:7px; padding:9px 16px; font-size:14px; font-weight:600;
+    cursor:pointer; }
+  .run { background:var(--accent); color:#fff; }
+  .run:disabled { opacity:.55; cursor:progress; }
+  .ghost { background:var(--chip); color:var(--accent); }
+  .note { margin-top:12px; font-size:12px; color:var(--muted); }
+  .note code { background:var(--chip); padding:1px 6px; border-radius:5px; color:var(--ink); }
+  .banner { display:none; margin-top:12px; padding:9px 12px; border-radius:7px; font-size:13px; }
+  .banner.err { display:block; background:color-mix(in srgb,var(--warn) 16%,transparent); color:var(--warn); }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);
+    margin:0 0 12px; font-weight:650; }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .metric { background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:11px 13px; }
+  .metric .k { font-size:11.5px; color:var(--muted); }
+  .metric .v { font-size:19px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .metric .u { font-size:11px; color:var(--muted); font-weight:400; margin-left:3px; }
+  .metric.bad .v { color:var(--warn); }
+  .metric.ok  .v { color:var(--good); }
+  .charts { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:820px){ .charts{ grid-template-columns:1fr; } }
+  .chart h3 { margin:0 0 4px; font-size:12.5px; font-weight:600; }
+  .chart .lg { font-size:11px; color:var(--muted); margin:0 0 6px; display:flex; gap:14px; flex-wrap:wrap; }
+  .chart .lg i { display:inline-block; width:11px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+  canvas { width:100%; height:200px; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:6px 9px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:11.5px; }
+  tr.cur td { background:color-mix(in srgb,var(--accent) 10%,transparent); }
+  .del { color:var(--muted); cursor:pointer; }
+  .empty { color:var(--muted); font-size:12.5px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%;
+    margin-right:7px; vertical-align:middle; }
+  td.chk, th.chk { text-align:center; padding:6px 4px; }
+  input[type=checkbox]{ min-width:0; width:15px; height:15px; accent-color:var(--accent); cursor:pointer; }
+  .histbar { display:flex; align-items:center; gap:14px; margin-bottom:10px; font-size:12.5px; color:var(--muted); }
+  .histbar button { padding:5px 11px; font-size:12.5px; }
+  .cmp th.run { text-align:right; }
+  .cmp td.mname, .cmp th.mname { text-align:left; color:var(--muted); font-weight:600; }
+  .cmp .best { font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>恒速 profile 参数扫描 · zu5ev 镜面运动模拟</h1>
+  <p>调整恒速 profile（1/3/4/5）的增益倍率与轨迹参数（gain、half-bounce、整周期、bounce 幅度），每次运行用这些值<b>重编译真实 plan.c</b>，跑真实固件控制器 + 物理模型的 4&nbsp;s 闭环，得出功耗与跟踪精度指标。</p>
+</header>
+<main>
+  <div class="panel">
+    <div class="controls">
+      <div class="field">
+        <label>Profile</label>
+        <select id="profile">
+          <option value="3" selected>3 · 10 FPS · 100°</option>
+          <option value="1">1 · 20 FPS · 100°</option>
+          <option value="5">5 · 10 FPS · 120°</option>
+          <option value="4">4 · 20 FPS · 120°</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>位置增益倍率 <span class="sub">kp_mult（默认 0.1）</span></label>
+        <input id="kp" type="number" step="0.01" min="0" value="0.1">
+      </div>
+      <div class="field">
+        <label>速度增益倍率 <span class="sub">speed_mult</span></label>
+        <input id="spd" type="number" step="0.005" min="0" value="0.315">
+      </div>
+      <div class="field">
+        <label>half-bounce <span class="sub">ms（反弹半段）</span></label>
+        <input id="half" type="number" step="0.1" min="0" value="8">
+      </div>
+      <div class="field">
+        <label>整周期 <span class="sub">ms（帧/单程时长）</span></label>
+        <input id="frame" type="number" step="1" min="0" value="100">
+      </div>
+      <div class="field">
+        <label>bounce 幅度 <span class="sub">deg（反弹起始）</span></label>
+        <input id="bounce" type="number" step="0.5" min="0" value="22">
+      </div>
+      <div class="field">
+        <label>时钟偏移 <span class="sub">ns</span></label>
+        <input id="off" type="number" step="1000000" value="0">
+      </div>
+      <button class="run" id="runBtn">运行模拟</button>
+      <button class="ghost" id="resetBtn" title="恢复当前 profile 的出厂参数">恢复默认</button>
+    </div>
+    <div class="note" id="gainNote"></div>
+    <div class="banner err" id="banner"></div>
+  </div>
+
+  <div class="panel" id="metricsPanel" style="display:none">
+    <h2>分析结果</h2>
+    <div class="note" id="effNote" style="margin:0 0 12px"></div>
+    <div class="metrics" id="metrics"></div>
+  </div>
+
+  <div class="panel" id="chartsPanel" style="display:none">
+    <h2>轨迹（0–4&nbsp;s，前 2&nbsp;s 为寻零/起始）</h2>
+    <div class="charts">
+      <div class="chart">
+        <h3 id="ti_pos">位置与目标</h3>
+        <div class="lg" id="lg_pos"></div>
+        <canvas id="c_pos"></canvas>
+      </div>
+      <div class="chart">
+        <h3 id="ti_err">跟踪误差</h3>
+        <div class="lg" id="lg_err"></div>
+        <canvas id="c_err"></canvas>
+      </div>
+      <div class="chart">
+        <h3 id="ti_spd">速度</h3>
+        <div class="lg" id="lg_spd"></div>
+        <canvas id="c_spd"></canvas>
+      </div>
+      <div class="chart">
+        <h3 id="ti_cv">线圈电流与驱动电压</h3>
+        <div class="lg" id="lg_cv"></div>
+        <canvas id="c_cv"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>运行历史</h2>
+    <div class="histbar">
+      <span>勾选任意多条 → 叠加对比其分析报告（每条一种颜色）。</span>
+      <button class="ghost" id="selAll">全选</button>
+      <button class="ghost" id="selNone">清除勾选</button>
+      <span id="selCount"></span>
+    </div>
+    <div id="histWrap"><p class="empty">还没有运行记录。改动参数并点“运行模拟”即可累积对比。</p></div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const runs = [];   // history of simulation records, newest first
+
+// Per-profile factory trajectory parameters (from plan.c defaults).
+const PROFILE_DEFAULTS = {
+  1: {half:6.3,  frame:50,  bounce:22.0},   // PLAN_20_FPS 100°
+  3: {half:8.0,  frame:100, bounce:22.0},   // PLAN_10_FPS 100°
+  4: {half:6.3,  frame:50,  bounce:26.5},   // PLAN_20_FPS 120°
+  5: {half:12.6, frame:100, bounce:26.5},   // PLAN_10_FPS 120°
+};
+const GAIN_DEFAULTS = {kp:0.1, spd:0.315};
+
+function fmt(x, d=3){ if(x===null||x===undefined||Number.isNaN(x)) return "–";
+  const a=Math.abs(x); if(a!==0 && (a<1e-3||a>=1e5)) return x.toExponential(2);
+  return (+x).toFixed(d).replace(/\.?0+$/,""); }
+
+function applyDefaults(includeGains){
+  const p=PROFILE_DEFAULTS[+$("#profile").value];
+  $("#half").value=p.half; $("#frame").value=p.frame; $("#bounce").value=p.bounce;
+  if(includeGains){ $("#kp").value=GAIN_DEFAULTS.kp; $("#spd").value=GAIN_DEFAULTS.spd; }
+  gainNote();
+}
+
+async function run(){
+  const btn=$("#runBtn"); btn.disabled=true; btn.textContent="模拟中…（重编译 plan）";
+  $("#banner").style.display="none";
+  const body={ profile:+$("#profile").value, kp_mult:+$("#kp").value,
+    speed_mult:+$("#spd").value, half_bounce_ms:+$("#half").value,
+    frame_ms:+$("#frame").value, bounce_start_deg:+$("#bounce").value,
+    clock_offset_ns:+$("#off").value };
+  try {
+    const r=await fetch("/run",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!d.ok){ showErr(d.error||"未知错误"); return; }
+    onRun(d);
+  } catch(e){ showErr("请求失败："+e.message); }
+  finally { btn.disabled=false; btn.textContent="运行模拟"; }
+}
+function showErr(m){ const b=$("#banner"); b.textContent="⚠ "+m; b.style.display="block"; }
+
+function gainNote(){
+  const kp=+$("#kp").value, spd=+$("#spd").value;
+  $("#gainNote").innerHTML =
+    `等效物理增益：位置 <code>${fmt(kp*25,4)}</code> V/deg，速度 <code>${fmt(spd*0.063,5)}</code> V·s/deg`+
+    `（基准 GAIN_LARGE = 25 / 0.063）。每次运行会用这些参数<b>重编译真实 plan.c</b> 再仿真。`;
+}
+
+// A stable, dark/light-legible categorical palette; one color per run.
+const PALETTE = ['#4f9dff','#ff8c42','#45c46a','#e15b97','#a888ff',
+                 '#2bb8ac','#e0b53a','#ff6b6b','#8d9aa8','#c07cff'];
+let runSeq = 0;
+
+function onRun(d){
+  const id = ++runSeq;
+  const rec = { id, color: PALETTE[(id-1)%PALETTE.length],
+    profile:d.profile, kp:d.kp_mult, spd:d.speed_mult,
+    half:d.eff_half_bounce_ms, frame:d.eff_frame_ms, bounce:d.eff_bounce_start_deg,
+    m:d.metrics, err:d.controller_error, traj:d.traj, selected:true };
+  runs.forEach(r=>r.selected=false);   // running focuses the new record
+  runs.unshift(rec);
+  renderHistory();
+  updateView();
+}
+
+function selectedRuns(){ return runs.filter(r=>r.selected); }
+function runLabel(r){ return `#${r.id} P${r.profile} kp${fmt(r.kp,2)}/${fmt(r.spd,2)} f${fmt(r.frame,0)}`; }
+
+function updateView(){
+  const sel = selectedRuns();
+  const show = sel.length ? sel : (runs.length ? [runs[0]] : []);
+  if(!show.length){ $("#metricsPanel").style.display="none"; $("#chartsPanel").style.display="none"; return; }
+  $("#metricsPanel").style.display=""; $("#chartsPanel").style.display="";
+  if(show.length===1) renderSingle(show[0]); else renderCompare(show);
+  $("#selCount").textContent = sel.length>=2 ? `叠加对比 ${sel.length} 条` : (sel.length===1?"已勾选 1 条":"");
+}
+
+function renderSingle(r){
+  const m=r.m;
+  $("#effNote").innerHTML = `记录 <span class="dot" style="background:${r.color}"></span><b>#${r.id}</b>　`+
+    `gain <code>${fmt(r.kp,4)}</code>/<code>${fmt(r.spd,4)}</code>、`+
+    `帧 <code>${fmt(r.frame,4)}</code> ms、half-bounce <code>${fmt(r.half,4)}</code> ms、`+
+    `bounce 幅度 <code>${fmt(r.bounce,4)}</code>°。`;
+  const cells=[
+    ["平均功耗", m.avg_power_w, "W", null],
+    ["峰值功耗", m.peak_power_w, "W", null],
+    ["跟踪误差 RMS", m.track_rms_deg, "deg", null],
+    ["跟踪误差 峰值", m.track_max_deg, "deg", null],
+    ["最大偏摆", m.max_deflection_deg, "deg", null],
+    ["撞板余量", m.bumper_margin_deg, "deg", m.bumper_margin_deg<4?"bad":"ok"],
+    ["最大速度", m.max_speed_rad_s, "rad/s", null],
+    ["帧周期", m.frame_mean_ms, "ms", null],
+    ["帧抖动", m.frame_jitter_ms, "ms", null],
+    ["输出饱和占比", m.saturated_frac*100, "%", m.saturated_frac>0?"bad":"ok"],
+    ["控制器错误", r.err?1:0, "", r.err?"bad":"ok"],
+  ];
+  const el=$("#metrics"); el.className='metrics';
+  el.innerHTML = cells.map(([k,v,u,cls])=>{
+    let disp = (k==="控制器错误") ? (v?"是":"否") : fmt(v, u==="deg"||u==="ms"?4:3);
+    return `<div class="metric ${cls||""}"><div class="k">${k}</div>`+
+      `<div class="v">${disp}<span class="u">${u}</span></div></div>`;
+  }).join("");
+  $("#ti_pos").textContent="位置与目标"; $("#ti_err").textContent="跟踪误差";
+  $("#ti_spd").textContent="速度"; $("#ti_cv").textContent="线圈电流与驱动电压";
+  $("#lg_pos").innerHTML=`<span><i style="background:var(--pos)"></i>实际位置</span><span><i style="background:var(--tgt)"></i>目标</span>`;
+  $("#lg_err").innerHTML=`<span><i style="background:var(--err)"></i>位置 − 目标 (deg)</span>`;
+  $("#lg_spd").innerHTML=`<span><i style="background:var(--spd)"></i>rad/s</span>`;
+  $("#lg_cv").innerHTML=`<span><i style="background:var(--cur)"></i>电流 (A)</span><span><i style="background:var(--volt)"></i>电压 (V)</span>`;
+  drawSingle(r.traj);
+}
+
+function renderCompare(sel){
+  $("#effNote").innerHTML = `叠加对比 <b>${sel.length}</b> 条记录（勾选/取消历史行以增删）：　`+
+    sel.map(r=>`<span class="dot" style="background:${r.color}"></span>${runLabel(r)}`).join("　");
+  // Comparison table: metrics x runs; the best cell in each row is highlighted.
+  const rowsDef=[
+    ["平均功耗 W","avg_power_w",3,1,'min'],
+    ["峰值功耗 W","peak_power_w",3,1,'min'],
+    ["跟踪误差 RMS °","track_rms_deg",4,1,'min'],
+    ["跟踪误差 峰值 °","track_max_deg",3,1,'min'],
+    ["最大偏摆 °","max_deflection_deg",3,1,'min'],
+    ["撞板余量 °","bumper_margin_deg",3,1,'max'],
+    ["最大速度 rad/s","max_speed_rad_s",3,1,null],
+    ["帧周期 ms","frame_mean_ms",3,1,null],
+    ["帧抖动 ms","frame_jitter_ms",3,1,'min'],
+    ["饱和 %","saturated_frac",3,100,'min'],
+  ];
+  const head = `<tr><th class="mname">指标</th>`+
+    sel.map(r=>`<th class="run"><span class="dot" style="background:${r.color}"></span>#${r.id}</th>`).join("")+`</tr>`;
+  const body = rowsDef.map(([name,key,dec,scale,best])=>{
+    const vals=sel.map(r=>r.m[key]*scale);
+    let bi=-1;
+    if(best==='min') bi=vals.indexOf(Math.min(...vals));
+    else if(best==='max') bi=vals.indexOf(Math.max(...vals));
+    return `<tr><td class="mname">${name}</td>`+
+      sel.map((r,i)=>`<td class="${i===bi?'best':''}" style="${i===bi?'color:'+r.color:''}">${fmt(vals[i],dec)}</td>`).join("")+`</tr>`;
+  }).join("");
+  const errRow = `<tr><td class="mname">控制器错误</td>`+
+    sel.map(r=>`<td style="color:${r.err?'var(--warn)':'inherit'}">${r.err?'✗':'✓'}</td>`).join("")+`</tr>`;
+  const el=$("#metrics"); el.className='cmp';
+  el.innerHTML = `<table>${head}${body}${errRow}</table>`;
+  $("#ti_pos").textContent="位置"; $("#ti_err").textContent="跟踪误差";
+  $("#ti_spd").textContent="速度"; $("#ti_cv").textContent="线圈电流";
+  const legend = sel.map(r=>`<span><i style="background:${r.color}"></i>${runLabel(r)}</span>`).join("");
+  ["lg_pos","lg_err","lg_spd","lg_cv"].forEach(id=>$("#"+id).innerHTML=legend);
+  drawCompare(sel);
+}
+
+// traj cols: [t, pos_deg, speed, current, voltage, target_deg, err_deg]
+function col(traj,i){ return traj.map(r=>r[i]); }
+
+function drawSingle(traj){
+  const t=col(traj,0);
+  plot("#c_pos", t, [[col(traj,5),getVar('--tgt'),1], [col(traj,1),getVar('--pos'),1.6]], "deg");
+  plot("#c_err", t, [[col(traj,6),getVar('--err'),1.4]], "deg");
+  plot("#c_spd", t, [[col(traj,2),getVar('--spd'),1.4]], "rad/s");
+  plot("#c_cv",  t, [[col(traj,3),getVar('--cur'),1.4], [col(traj,4),getVar('--volt'),1,true]], "");
+}
+function drawCompare(sel){
+  const base = sel.reduce((a,b)=> b.traj.length>a.traj.length?b:a, sel[0]);
+  const t=col(base.traj,0);
+  plot("#c_pos", t, sel.map(r=>[col(r.traj,1),r.color,1.3]), "deg");
+  plot("#c_err", t, sel.map(r=>[col(r.traj,6),r.color,1.3]), "deg");
+  plot("#c_spd", t, sel.map(r=>[col(r.traj,2),r.color,1.3]), "rad/s");
+  plot("#c_cv",  t, sel.map(r=>[col(r.traj,3),r.color,1.3]), "A");
+}
+function getVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+// series: [values, color, lineWidth, useRightAxis?]
+function plot(sel, t, series, ylabel){
+  const cv=$(sel); const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  g.clearRect(0,0,W,H);
+  const padL=44,padR=series.some(s=>s[3])?44:12,padT=8,padB=20;
+  const x0=padL, x1=W-padR, y0=H-padB, y1=padT;
+  const tmin=t[0], tmax=t[t.length-1];
+  const left=series.filter(s=>!s[3]), right=series.filter(s=>s[3]);
+  const rng=arr=>{ let lo=Infinity,hi=-Infinity; arr.forEach(s=>s[0].forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v;}));
+    if(lo===hi){lo-=1;hi+=1;} const pad=(hi-lo)*0.08; return [lo-pad,hi+pad]; };
+  const [lLo,lHi]=rng(left), [rLo,rHi]=right.length?rng(right):[0,1];
+  const sx=v=>x0+(v-tmin)/(tmax-tmin)*(x1-x0);
+  const syL=v=>y0+(v-lLo)/(lHi-lLo)*(y1-y0);
+  const syR=v=>y0+(v-rLo)/(rHi-rLo)*(y1-y0);
+  const ink=getVar('--ink'), muted=getVar('--muted'), line=getVar('--line');
+  // homing shade (0-2s)
+  g.fillStyle=getVar('--chip'); g.globalAlpha=.4;
+  g.fillRect(x0, y1, sx(Math.min(2,tmax))-x0, y0-y1); g.globalAlpha=1;
+  // grid + left ticks
+  g.strokeStyle=line; g.fillStyle=muted; g.font="10px system-ui"; g.lineWidth=1;
+  for(let i=0;i<=4;i++){ const v=lLo+(lHi-lLo)*i/4, y=syL(v);
+    g.globalAlpha=.6; g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke(); g.globalAlpha=1;
+    g.textAlign="right"; g.textBaseline="middle"; g.fillText(fmtTick(v), x0-5, y); }
+  // zero line
+  if(lLo<0&&lHi>0){ g.strokeStyle=muted; g.globalAlpha=.5; g.beginPath();
+    g.moveTo(x0,syL(0)); g.lineTo(x1,syL(0)); g.stroke(); g.globalAlpha=1; }
+  // x ticks
+  g.textAlign="center"; g.textBaseline="top";
+  for(let s=0;s<=4;s++){ const x=sx(s); g.fillText(s+"s", x, y0+4); }
+  // right axis ticks
+  if(right.length){ g.textAlign="left"; g.textBaseline="middle"; g.fillStyle=right[0][1];
+    for(let i=0;i<=4;i++){ const v=rLo+(rHi-rLo)*i/4; g.fillText(fmtTick(v), x1+5, syR(v)); } }
+  // series
+  const draw=(vals,color,lw,useR)=>{ g.strokeStyle=color; g.lineWidth=lw; g.beginPath();
+    for(let i=0;i<vals.length;i++){ const X=sx(t[i]), Y=(useR?syR:syL)(vals[i]);
+      i?g.lineTo(X,Y):g.moveTo(X,Y);} g.stroke(); };
+  series.forEach(s=>draw(s[0],s[1],s[2],s[3]));
+}
+function fmtTick(v){ const a=Math.abs(v); if(a!==0&&(a<0.01||a>=1000)) return v.toExponential(1);
+  return (+v).toFixed(a<1?2:(a<10?1:0)); }
+
+function renderHistory(){
+  if(!runs.length){ $("#histWrap").innerHTML=`<p class="empty">还没有运行记录。改动参数并点“运行模拟”即可累积对比。</p>`; return; }
+  const rows=runs.map(r=>`<tr class="${r.selected?'cur':''}">
+    <td class="chk"><input type="checkbox" data-id="${r.id}" ${r.selected?'checked':''}></td>
+    <td><span class="dot" style="background:${r.color}"></span>#${r.id}</td>
+    <td>${r.profile}</td><td>${fmt(r.kp,3)}</td><td>${fmt(r.spd,3)}</td>
+    <td>${fmt(r.half,3)}</td><td>${fmt(r.frame,3)}</td><td>${fmt(r.bounce,3)}</td>
+    <td>${fmt(r.m.avg_power_w,3)}</td><td>${fmt(r.m.peak_power_w,3)}</td>
+    <td>${fmt(r.m.track_rms_deg,4)}</td><td>${fmt(r.m.track_max_deg,3)}</td>
+    <td>${fmt(r.m.max_deflection_deg,3)}</td>
+    <td style="color:${r.err?'var(--warn)':'inherit'}">${r.err?'✗':(r.m.saturated_frac>0?'sat':'✓')}</td>
+    </tr>`).join("");
+  $("#histWrap").innerHTML=`<table><thead><tr>
+    <th class="chk">对比</th><th></th><th>Prof</th><th>kp×</th><th>spd×</th><th>half/ms</th><th>帧/ms</th><th>幅度/°</th>
+    <th>平均P/W</th><th>峰值P/W</th><th>误差RMS/°</th><th>误差峰/°</th><th>偏摆/°</th><th>状态</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  $("#histWrap").querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.onchange=()=>{ const r=runs.find(x=>x.id==+cb.dataset.id); if(r) r.selected=cb.checked;
+      renderHistory(); updateView(); };
+  });
+}
+
+$("#runBtn").onclick=run;
+$("#resetBtn").onclick=()=>applyDefaults(true);
+$("#profile").onchange=()=>applyDefaults(false);  // load that profile's factory trajectory
+$("#kp").oninput=gainNote; $("#spd").oninput=gainNote;
+$("#selAll").onclick=()=>{ runs.forEach(r=>r.selected=true); renderHistory(); updateView(); };
+$("#selNone").onclick=()=>{ runs.forEach(r=>r.selected=false); renderHistory(); updateView(); };
+window.addEventListener("resize",()=>{ if(runs.length) updateView(); });
+applyDefaults(false); gainNote(); run();
+</script>
+</body>
+</html>
